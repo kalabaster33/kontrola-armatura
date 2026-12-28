@@ -839,7 +839,7 @@ img { display: block; max-width: 100%; }
       <!-- Module switch -->
       <div class="seg-control" id="setup-module-ctrl">
         <button onclick="setSetupModule('beam')"   id="setup-mod-beam"   class="active">🔹 Греди</button>
-        <button onclick="setSetupModule('column')" id="setup-mod-column">🔸 Столбови</button>
+        <button onclick="setSetupModule('column')" id="setup-mod-column">🔸 Столбови и платна</button>
         <button onclick="setSetupModule('slab')"   id="setup-mod-slab">▪ Плочи</button>
       </div>
 
@@ -962,7 +962,7 @@ img { display: block; max-width: 100%; }
         <div class="lvl-bar" id="lvl-site"></div>
         <div class="seg-control" id="site-module-ctrl">
           <button onclick="setActiveModule('beam')"   id="site-mod-beam"   class="active">🔹 Греди</button>
-          <button onclick="setActiveModule('column')" id="site-mod-column">🔸 Столбови</button>
+          <button onclick="setActiveModule('column')" id="site-mod-column">🔸 Столбови и платна</button>
           <button onclick="setActiveModule('slab')"   id="site-mod-slab">▪ Плочи</button>
         </div>
         <div id="quick-bar"></div>
@@ -1045,7 +1045,7 @@ img { display: block; max-width: 100%; }
 'use strict';
 
 /* Верзија на апликацијата — при објава зголеми ја заедно со CACHE_VERSION во sw.js. */
-const APP_VERSION = '7';
+const APP_VERSION = '8';
 
 /* ────────────────────────────────────────────────────────────────
    CHECK DEFINITIONS
@@ -1096,6 +1096,26 @@ const COLUMN_DESIGN_FIELDS = [
   { key:'lapLength',        label:'Должина на преклоп',  short:'ПРЕКЛОП',  ph:'90 см',     kind:'measure' },
 ];
 
+/* ── АБ ПЛАТНА (type 'wall', се чуваат заедно со столбовите) ─────── */
+const WALL_CHECKS = [
+  { key:'w_edge',   label:'Вертикални шипки во рабови и агли - број, профил и позиција', designKey:'edge'    },
+  { key:'w_lap',    label:'Преклоп на вертикалните шипки',                               designKey:'edgeLap' },
+  { key:'w_hoops',  label:'Узенгии во рабови и агли',                                    designKey:'hoops'   },
+  { key:'w_mesh',   label:'Мрежа на двете лица',                                         designKey:'mesh'    },
+  { key:'w_mlap',   label:'Преклоп на мрежата и анкери од долу',                         designKey:'meshLap' },
+  { key:'w_tie',    label:'Серклаж во висина на плочата и арматура околу отвори',        designKey:'tie'     },
+  { key:'w_cover',  label:'Дистанцери и заштитен слој',                                  designKey:null      },
+];
+const WALL_DESIGN_FIELDS = [
+  { key:'edge',    label:'Рабни шипки',          short:'РАБ',      ph:'8Ф16 на раб',    kind:'text' },
+  { key:'edgeLap', label:'Преклоп на шипки',     short:'ПРЕКЛОП',  ph:'80 cm',          kind:'text' },
+  { key:'hoops',   label:'Узенгии',              short:'УЗЕНГИИ',  ph:'Ф8/15 cm',       kind:'text' },
+  { key:'mesh',    label:'Мрежа',                short:'МРЕЖА',    ph:'2xQ257',         kind:'text' },
+  { key:'meshLap', label:'Преклоп на мрежа',     short:'ПРЕКЛОП МРЕЖА', ph:'50 cm',     kind:'text' },
+  { key:'tie',     label:'Серклаж и отвори',     short:'СЕРКЛАЖ',  ph:'2x3Ф12, Ф8/15',  kind:'text' },
+];
+const isVertical = type => type === 'column' || type === 'wall';
+
 /* ── ПЛОЧИ (slabs) ───────────────────────────────────────────────── */
 const SLAB_CHECKS = [
   { key:'sl_bottom',   label:'Долна арматура (X и Y) — чекор и профил',                     designKeys:['bottomX','bottomY'] },
@@ -1132,6 +1152,7 @@ function checksFor(type) {
   if (type === 'support')    return SUPPORT_CHECKS;
   if (type === 'span')       return SPAN_CHECKS;
   if (type === 'column')     return COLUMN_CHECKS;
+  if (type === 'wall')       return WALL_CHECKS;
   if (type === 'slab')       return SLAB_CHECKS;
   if (type === 'cantilever') return CANTILEVER_CHECKS;
   return [];
@@ -1140,6 +1161,7 @@ function designFieldsFor(type) {
   if (type === 'support')    return SUPPORT_DESIGN_FIELDS;
   if (type === 'span')       return SPAN_DESIGN_FIELDS;
   if (type === 'column')     return COLUMN_DESIGN_FIELDS;
+  if (type === 'wall')       return WALL_DESIGN_FIELDS;
   if (type === 'slab')       return SLAB_DESIGN_FIELDS;
   if (type === 'cantilever') return CANTILEVER_DESIGN_FIELDS;
   return [];
@@ -1147,7 +1169,7 @@ function designFieldsFor(type) {
 
 /* Стилска мапа: cantilever → посебна виолетова боја (CSS класа 'cantilever') */
 function headerStyleClass(type) {
-  if (type === 'support' || type === 'column') return 'support';
+  if (type === 'support' || isVertical(type)) return 'support';
   if (type === 'cantilever') return 'cantilever';
   return 'span';
 }
@@ -1155,6 +1177,7 @@ function typeEyebrowLabel(type) {
   if (type === 'support')    return 'Јазол';
   if (type === 'span')       return 'Распон';
   if (type === 'column')     return 'Столб';
+  if (type === 'wall')       return 'АБ платно';
   if (type === 'slab')       return 'Плоча';
   if (type === 'cantilever') return 'Препуст / Конзола';
   return '';
@@ -1957,7 +1980,7 @@ function statBadge(list) {
   const pct = Math.floor(s.done / s.total * 100);
   return `<span class="proj-pct ${s.defects ? 'bad' : pct === 100 ? 'ok' : ''}">${s.defects ? '✕' + s.defects + ' ' : ''}${pct}%</span>`;
 }
-const countText = n => { const x = [['столбови', n[0]], ['греди', n[1]], ['плочи', n[2]]].filter(y => y[1]).map(y => y[0] + ' ' + y[1]).join(', '); return x || 'нема внесени елементи'; };
+const countText = n => { const x = [['столбови и платна', n[0]], ['греди', n[1]], ['плочи', n[2]]].filter(y => y[1]).map(y => y[0] + ' ' + y[1]).join(', '); return x || 'нема внесени елементи'; };
 
 function openProjects() {
   if (activeTab === 'projects') viewProj = null;                 // втор допир: сите проекти
@@ -2280,7 +2303,7 @@ function addColumn() {
 }
 
 async function removeColumn(id) {
-  if (!await askConfirm('Избриши столб и сите негови проверки?')) return;
+  if (!await askConfirm('Избриши го елементот и сите негови проверки?')) return;
   deletePhotosOf(project.columns.filter(c => c.id === id));
   project.columns = project.columns.filter(c => c.id !== id);
   save(); renderSetup();
@@ -2289,18 +2312,18 @@ async function removeColumn(id) {
 
 async function cloneColumn(id) {
   const col = project.columns.find(c => c.id === id); if (!col) return;
-  const input = await askText(`Клонирање на столб ${col.name} — внеси ознака за новиот столб:`, 'Клонирај');
+  const input = await askText(`Клонирање на ${col.name} - внеси нова ознака:`, 'Клонирај');
   if (input === null) return;
   const newName = input.trim();
   if (!newName) { toast('Внеси ознака'); return; }
   const clone = {
     id: uid(), name: newName, axis: col.axis, dim: col.dim,
-    type: 'column', label: `Столб ${newName}`, short: newName,
+    type: col.type, label: `${col.type === 'wall' ? 'Платно' : 'Столб'} ${newName}`, short: newName,
     design: Object.assign({}, col.design), checks: {},
   };
   project.columns.push(clone);
   save(); renderSetup();
-  toast('Столб ' + newName + ' е клониран од ' + col.name);
+  toast(clone.label + ' е клониран од ' + col.name);
 }
 
 function patchColumnDesign(colId, key, value) {
@@ -2988,7 +3011,7 @@ function renderSiteCard(ctxId, seg) {
   const spec = buildSpecSummary(seg);
   const collapsed = isSegCollapsed(seg.id);
   const eyebrow = typeEyebrowLabel(seg.type) + (defectOnlyMode ? ' · само дефекти' : '');
-  const metaLine = seg.type === 'column' ? (seg.axis || '') + (seg.dim ? ' · ' + seg.dim + ' см' : '')
+  const metaLine = isVertical(seg.type) ? (seg.axis || '') + (seg.dim ? ' · ' + seg.dim + ' см' : '')
                  : isSlab               ? (seg.span || '') + (seg.d   ? ' · d=' + seg.d  + ' см' : '')
                  : '';
   return `
@@ -3031,7 +3054,7 @@ function esc(str) {
 ────────────────────────────────────────────────────────────────── */
 
 function renderElemSetupCard(elem, removeFn, cloneFn, designPatchFn) {
-  const isCol  = elem.type === 'column';
+  const isCol  = isVertical(elem.type);
   const fields = designFieldsFor(elem.type);
   const isOpen = openBeamDesignSet.has(elem.id);
   const summary = buildSetupSegSummary(elem);
@@ -4215,7 +4238,7 @@ async function renderReport() {
       <tr><td>Кат</td><td>${esc(levelName(project.level))}${kotaOf(project) ? ', плоча на кота ' + esc(kotaOf(project)) + ' m' : ''}</td></tr>
       <tr><td>Опис / позиција</td><td>${esc(project.floor||'—')}</td></tr>
       <tr><td>Прегледани греди</td><td class="mono">${short && project.beams.length ? `${beamsS.filter(isDone).length} / ${beamsS.length}` : project.beams.map(b=>esc(b.name+' ('+b.b+'/'+b.d+')')).join(', ')||'—'}</td></tr>
-      <tr><td>Прегледани столбови</td><td class="mono">${project.columns.map(c=>esc(c.name+(c.dim?' '+c.dim+' см':''))).join(', ')||'—'}</td></tr>
+      <tr><td>Прегледани столбови и платна</td><td class="mono">${project.columns.map(c=>esc(c.name+(c.dim?' '+c.dim+' см':''))).join(', ')||'—'}</td></tr>
       <tr><td>Прегледани плочи</td><td class="mono">${short && project.slabs.length ? `${slabsS.filter(isDone).length} / ${slabsS.length}` : project.slabs.map(s=>esc(s.name+(s.d?' d='+s.d+' см':''))).join(', ')||'—'}</td></tr>
       <tr><td>Вкупно прегледано</td><td>${st.done} / ${st.total} контролни точки</td></tr>
     </table>
