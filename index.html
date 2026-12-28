@@ -723,6 +723,31 @@ img { display: block; max-width: 100%; }
   .report-doc { border: none; padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 1ms !important; } }
+.ask { margin: auto; border: 3px solid var(--ink); padding: 18px; width: min(440px, 92vw); max-height: 86vh; overflow: auto; font: inherit; color: var(--ink); background: #fff; }
+.ask::backdrop { background: rgba(0,0,0,.5); }
+.ask p { white-space: pre-line; margin: 0 0 14px; font-size: 16px; }
+.ask input { width: 100%; font-size: 16px; padding: 10px; margin-bottom: 14px; border: 2px solid var(--ink); }
+.ask .ask-row { display: flex; gap: 10px; justify-content: flex-end; }
+.ask .ask-levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.ask .ask-levels button { border: 2px solid var(--ink); padding: 11px 8px; font-size: 15px; font-weight: 700; text-align: left; min-height: 46px; }
+.ask .ask-levels button.used { background: #F4F4F5; }
+.ask .ask-levels small { display: block; font-weight: 400; color: var(--muted); }
+.hdr-where { text-align: left; min-width: 0; flex: 1; margin-right: 12px; }
+.hdr-where .brand-sub, .hdr-where h1 { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proj-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px; border-top: 2px solid var(--line); min-height: 64px; }
+.proj-row:first-child { border-top: none; }
+.proj-row.active { background: #FFFBEB; box-shadow: inset 6px 0 0 var(--amber); }
+.proj-main { flex: 1; min-width: 0; }
+.proj-name { font-weight: 800; font-size: 17px; overflow-wrap: anywhere; }
+.proj-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.proj-pct { font-family: var(--font-mono); font-weight: 800; font-size: 17px; flex: none; }
+.proj-pct.ok { color: var(--green); } .proj-pct.bad { color: var(--red); }
+.level-line { display: flex; align-items: stretch; border-top: 2px solid var(--line); }
+.level-line:first-child { border-top: none; }
+.level-line .proj-row { border-top: none; flex: 1; min-width: 0; }
+.level-more { flex: none; width: 52px; font-size: 22px; font-weight: 800; color: var(--muted); border-left: 1px solid var(--line); }
+.q-all small { display: block; font-size: 11px; font-weight: 700; text-decoration: underline; margin-top: 3px; }
+.check-all-btn.undo { background: var(--white); color: var(--ink); }
 </style>
 
 <!-- Google Fonts: Inter + JetBrains Mono -->
@@ -735,11 +760,11 @@ img { display: block; max-width: 100%; }
 
   <!-- ── HEADER ──────────────────────────────────────────────────── -->
   <header id="header" class="no-print">
-    <div>
-      <p class="brand-sub">Statera · градежен надзор · <span id="app-version"></span></p>
-      <h1>Контрола на арматура</h1>
-    </div>
-    <div style="text-align:right">
+    <button class="hdr-where" onclick="openProjects()" aria-label="Проекти и катови">
+      <span class="brand-sub" id="hdr-proj">Statera · градежен надзор</span>
+      <h1 id="hdr-level">Контрола на арматура</h1>
+    </button>
+    <div style="text-align:right" id="hdr-right">
       <div class="pct" id="hdr-pct">0%</div>
       <div class="save-lbl" id="hdr-save">снимено</div>
     </div>
@@ -748,49 +773,36 @@ img { display: block; max-width: 100%; }
   <!-- ── MAIN ────────────────────────────────────────────────────── -->
   <main id="main">
 
+    <!-- ══ PROJECTS SCREEN ═══════════════════════════════════════ -->
+    <section id="screen-projects" class="screen">
+      <div id="projects-view"></div>
+      <div class="records-io" style="border:none;margin-top:6px">
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('import-file-input').click()">Вчитај JSON</button>
+        <button class="btn btn-outline btn-sm" onclick="exportBackup()">Сними JSON</button>
+        <span class="records-io-hint">Вчитај додава кат од датотека. Сними го зачувува отворениот кат со фотографиите. Верзија <span id="app-version"></span></span>
+      </div>
+    </section>
+
     <!-- ══ SETUP SCREEN ══════════════════════════════════════════ -->
     <section id="screen-setup" class="screen">
-
-      <!-- Записници -->
-      <div class="card">
-        <div class="card-header">
-          <h2>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-            Записници
-          </h2>
-          <button class="btn btn-sm" style="background:var(--amber);color:var(--ink);border-color:var(--amber)" onclick="startNewRecord()">+ Нов</button>
-        </div>
-        <div id="records-list"></div>
-        <div class="card-body records-io">
-          <button class="btn btn-outline btn-sm" onclick="document.getElementById('import-file-input').click()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            Вчитај JSON
-          </button>
-          <button class="btn btn-outline btn-sm" onclick="exportBackup()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Сними JSON
-          </button>
-          <span class="records-io-hint">Вчитај го додава фајлот како нов записник. Сними го зачувува отворениот записник со фотографиите.</span>
-        </div>
-      </div>
 
       <!-- Objekt -->
       <div class="card">
         <div class="card-header">
           <h2>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><rect x="2" y="3" width="20" height="18" rx="1"/><path d="M8 3v18M16 3v18"/></svg>
-            Објект
+            <span id="setup-title">Кат</span>
           </h2>
         </div>
         <div class="card-body">
           <div class="field-group cols-2">
             <div class="field">
-              <label class="label" for="inp-name">Проект / Објект</label>
-              <input id="inp-name" type="text" placeholder="Станбена зграда — Ламела 1" oninput="patchProject('name', this.value)" />
+              <label class="label" for="inp-level">Кат</label>
+              <select id="inp-level" onchange="patchProject('level', this.value === '' ? undefined : +this.value); updateHeaderWhere()"></select>
             </div>
             <div class="field">
-              <label class="label" for="inp-floor">Позиција / Етажа</label>
-              <input id="inp-floor" type="text" placeholder="Позиција 100 — Плоча над приземје" oninput="patchProject('floor', this.value)" />
+              <label class="label" for="inp-floor">Кота или позиција</label>
+              <input id="inp-floor" type="text" placeholder="+3.06, позиција 100" oninput="patchProject('floor', this.value)" />
             </div>
             <div class="field">
               <label class="label" for="inp-supervisor">Надзорен инженер</label>
@@ -976,13 +988,6 @@ img { display: block; max-width: 100%; }
         <input type="file" id="import-file-input" accept="application/json,.json" style="display:none" onchange="importBackup(this)" />
         <span style="font-size:12px;color:var(--muted);">Export го зачувува тековниот записник со фотографиите — чувај го надвор од уредот. Import го додава како нов записник.</span>
       </div>
-      <div class="no-print backup-bar">
-        <button class="btn btn-outline" onclick="startNewRecord()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-          Нов записник
-        </button>
-        <span style="font-size:12px;color:var(--muted);">Започнува нов празен записник (објектот, надзорот и изведувачот се пренесуваат). Тековниот останува зачуван — сите записници се во „Внес".</span>
-      </div>
       <div id="report-wrap">Вчитувам…</div>
     </section>
 
@@ -990,6 +995,10 @@ img { display: block; max-width: 100%; }
 
   <!-- ── BOTTOM NAV ───────────────────────────────────────────── -->
   <nav id="nav" class="no-print">
+    <button onclick="openProjects()" id="tab-projects">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 21V9l8-6 8 6v12"/><path d="M4 15h16M4 21h16M4 9h16"/></svg>
+      Проекти
+    </button>
     <button onclick="setTab('setup')" id="tab-setup">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
       Внес
@@ -1019,7 +1028,7 @@ img { display: block; max-width: 100%; }
 'use strict';
 
 /* Верзија на апликацијата — при објава зголеми ја заедно со CACHE_VERSION во sw.js. */
-const APP_VERSION = '4Б';
+const APP_VERSION = '6';
 
 /* ────────────────────────────────────────────────────────────────
    CHECK DEFINITIONS
@@ -1681,7 +1690,7 @@ function normalizeProject(p) {
 }
 
 function recordMeta(p) {
-  return { id: p.id, name: p.name || '', floor: p.floor || '', date: p.date || '', updatedAt: Date.now() };
+  return metaOf(p, Date.now(), totalStats(p));
 }
 
 function upsertRecordMeta(p) {
@@ -1700,7 +1709,7 @@ function writeNow() {
   } catch(e) {
     document.getElementById('hdr-save').textContent = '⚠ не е снимено';
   }
-  if (activeTab === 'setup') renderRecordsList();
+  if (activeTab === 'projects') renderProjects();
 }
 
 function readRecord(id) {
@@ -1748,6 +1757,39 @@ function loadSaved() {
   writeNow(); // осигурува дека индексот и тековниот записник постојат
 }
 
+function openRecord(id) {
+  flushSave();
+  const p = readRecord(id);
+  if (!p) { toast('Катот не може да се вчита'); return false; }
+  project = p;
+  resetViewState();
+  writeNow();
+  return true;
+}
+
+async function deleteRecord(id) {
+  if (!await askConfirm(deleteText(id))) return;
+  flushSave();
+  const p = localRecord(id);
+  if (p) deletePhotosOf(itemsOf(p));
+  dropRecord(id);
+  if (id === project.id) {
+    clearTimeout(saveTimer); saveTimer = null;
+    project = emptyProject(); resetViewState();
+  }
+  afterDelete();
+}
+const localRecord = id => id === project.id ? project : readRecord(id);
+function putRecord(p) {
+  upsertRecordMeta(p);
+  try { localStorage.setItem(recKey(p.id), JSON.stringify(p)); localStorage.setItem(INDEX_KEY, JSON.stringify(records)); } catch { toast('Нема простор, не е снимено'); }
+}
+function dropRecord(id) {
+  try { localStorage.removeItem(recKey(id)); } catch {}
+  records = records.filter(r => r.id !== id);
+  try { localStorage.setItem(INDEX_KEY, JSON.stringify(records)); } catch {}
+}
+
 /* Ресетира привремената UI-состојба при промена на отворениот записник. */
 function resetViewState() {
   if (voiceRecognition) voiceRecognition.stop();
@@ -1760,49 +1802,37 @@ function resetViewState() {
   quickOpenId = null; quickForm = null; quickFilter = 'all'; quickSearch = '';
 }
 
-function openRecord(id) {
+/* Нов празен кат во проектот g; надзорот и изведувачот се преземаат од истиот проект. */
+function startNewRecord(g, level) {
   flushSave();
-  const p = readRecord(id);
-  if (!p) { toast('Записникот не може да се вчита'); return; }
-  project = p;
-  resetViewState();
-  writeNow();
-  renderSetup();
-  toast('Отворен: ' + (p.floor || p.name || 'записник'));
-}
-
-/* Нов празен записник за нова позиција/етажа на истиот објект.
-   Тековниот записник останува зачуван во листата. */
-function startNewRecord() {
-  flushSave();
+  const from = g.recs.map(r => localRecord(r.id)).find(Boolean) || {};
+  if (isBlank(project)) dropRecord(project.id);
   project = {
     id: 'r_' + uid(),
-    name: project.name || '',
-    floor: '',
-    supervisor: project.supervisor || '',
-    contractor: project.contractor || '',
+    name: g.name, level, floor: '',
+    supervisor: from.supervisor || '',
+    contractor: from.contractor || '',
     date: today(),
     beams: [], columns: [], slabs: [],
   };
+  newProjName = null;
   resetViewState();
   writeNow();
-  renderSetup();
-  setTab('setup');
-  toast('Нов записник — внеси позиција и елементи');
 }
 
 /* Нов записник со иста структура (греди/столбови/плочи + проектни
    вредности) но без проверки, забелешки и фотографии — за типски етажи. */
-function cloneRecordStructure(id) {
+function cloneRecordStructure(id, level) {
   flushSave();
-  const src = id === project.id ? project : readRecord(id);
-  if (!src) return;
+  const src = localRecord(id);
+  if (!src) { toast('Катот не може да се вчита'); return; }
   const fresh = items => items.map(it => Object.assign({}, it, {
     id: uid(), design: Object.assign({}, it.design), checks: {},
   }));
   project = {
     id: 'r_' + uid(),
     name: src.name || '',
+    level,
     floor: '',
     supervisor: src.supervisor || '',
     contractor: src.contractor || '',
@@ -1813,51 +1843,200 @@ function cloneRecordStructure(id) {
   };
   resetViewState();
   writeNow();
-  renderSetup();
-  toast('Нов записник со структура од „' + (src.floor || src.name || 'записник') + '"');
+  renderProjects();
+  toast(levelName(level) + ' е додаден со исти елементи');
 }
 
-function deleteRecord(id) {
-  const meta = records.find(r => r.id === id);
-  const label = meta ? (meta.floor || meta.name || 'записник') : 'записник';
-  if (!confirm(`Избриши го записникот „${label}" заедно со сите проверки и фотографии?\n\nОва не може да се врати.`)) return;
-  const p = id === project.id ? project : readRecord(id);
-  if (p) deletePhotosOf([...p.beams.flatMap(b => b.segments), ...p.columns, ...p.slabs]);
-  try { localStorage.removeItem(recKey(id)); } catch {}
-  records = records.filter(r => r.id !== id);
-  if (id === project.id) {
-    clearTimeout(saveTimer); saveTimer = null;
-    const next = records[0] && readRecord(records[0].id);
-    if (next) { project = next; resetViewState(); writeNow(); renderSetup(); }
-    else      { startNewRecord(); }
-  } else {
-    try { localStorage.setItem(INDEX_KEY, JSON.stringify(records)); } catch {}
-    renderRecordsList();
+/* ────────────────────────────────────────────────────────────────
+   ПРОЕКТИ И КАТОВИ
+   Еден записник = еден кат. Проектот е група записници со исто име.
+   level: -10 темели, -3..-1 подруми, 0 приземје, 1.. катови, 90 поткровје, 91 кров.
+   На катот му припаѓаат неговите столбови и плочата над него.
+────────────────────────────────────────────────────────────────── */
+const KAT = ['', 'Прв', 'Втор', 'Трет', 'Четврт', 'Петти', 'Шести', 'Седми', 'Осми', 'Деветти', 'Десетти', 'Единаесетти', 'Дванаесетти'];
+const LEVELS = [-10, -3, -2, -1, 0, ...KAT.keys()].filter((v, i, a) => a.indexOf(v) === i).concat(90, 91);
+function levelName(l) {
+  if (l === undefined || l === null || l === '') return 'Без одреден кат';
+  return l === -10 ? 'Темели' : l === -1 ? 'Подрум' : l < 0 ? 'Подрум ' + l : l === 0 ? 'Приземје' : l === 90 ? 'Поткровје' : l === 91 ? 'Кров' : KAT[l] ? KAT[l] + ' кат' : l + '. кат';
+}
+function levelHint(l) {
+  return l === -10 ? 'темели и темелни греди' : l === 90 ? 'столбови и плоча на поткровје' : l === 91 ? 'покривна конструкција'
+    : l === 0 ? 'столбови на приземје и плоча над приземје' : l < 0 ? 'столбови во подрум и плоча над подрум' : `столбови на ${levelName(l).toLowerCase()} и плоча над него`;
+}
+const itemsOf = p => [...(p.beams || []).flatMap(b => b.segments || []), ...(p.columns || []), ...(p.slabs || [])];
+const projKey = n => (n || '').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+const isBlank = p => !p.name && !p.floor && !(p.beams || []).length && !itemsOf(p).length;
+function metaOf(p, updatedAt, stat) {
+  return { id: p.id, name: p.name || '', floor: p.floor || '', level: p.level, date: p.date || '', updatedAt,
+    n: [(p.columns || []).length, (p.beams || []).length, (p.slabs || []).length], stat: stat ? { done: stat.done, total: stat.total, defects: stat.defects } : null };
+}
+
+let viewProj = null;      // отворен проект на екранот „Проекти“ (клуч), null = листа
+let newProjName = null;   // именуван нов проект што уште нема ниту еден кат
+
+function projectGroups() {
+  const m = new Map();
+  records.filter(r => r.name || r.floor || (r.n || []).some(Boolean)).forEach(r => {
+    const k = projKey(r.name);
+    if (!m.has(k)) m.set(k, { key: k, name: r.name || 'Без име', recs: [], at: 0 });
+    const g = m.get(k);
+    g.recs.push(r.id === project.id ? metaOf(project, r.updatedAt, totalStats(project)) : r);
+    g.at = Math.max(g.at, r.updatedAt || 0);
+  });
+  if (newProjName && !m.has(projKey(newProjName))) m.set(projKey(newProjName), { key: projKey(newProjName), name: newProjName, recs: [], at: Date.now() });
+  const lv = r => r.level === undefined || r.level === null ? 999 : r.level;
+  m.forEach(g => g.recs.sort((a, b) => lv(a) - lv(b) || a.floor.localeCompare(b.floor)));
+  return [...m.values()].sort((a, b) => b.at - a.at);
+}
+function statBadge(list) {
+  const s = list.reduce((a, r) => r.stat ? { done: a.done + r.stat.done, total: a.total + r.stat.total, defects: a.defects + r.stat.defects } : a, { done: 0, total: 0, defects: 0 });
+  if (!s.total) return '';
+  const pct = Math.floor(s.done / s.total * 100);
+  return `<span class="proj-pct ${s.defects ? 'bad' : pct === 100 ? 'ok' : ''}">${s.defects ? '✕' + s.defects + ' ' : ''}${pct}%</span>`;
+}
+const countText = n => { const x = [['столбови', n[0]], ['греди', n[1]], ['плочи', n[2]]].filter(y => y[1]).map(y => y[0] + ' ' + y[1]).join(', '); return x || 'нема внесени елементи'; };
+
+function openProjects() {
+  if (activeTab === 'projects') viewProj = null;                 // втор допир: сите проекти
+  else if (!isBlank(project)) viewProj = projKey(project.name);  // прво катовите на отворениот проект
+  setTab('projects');
+  window.scrollTo(0, 0);
+}
+function showProject(key) { viewProj = key; renderProjects(); window.scrollTo(0, 0); }
+
+function renderProjects() {
+  const el = document.getElementById('projects-view'), groups = projectGroups();
+  const g = viewProj !== null && groups.find(x => x.key === viewProj);
+  if (!g) {
+    viewProj = null;
+    el.innerHTML = `<div class="card"><div class="card-header"><h2>Проекти</h2>
+        <button class="btn btn-sm" style="background:var(--amber);color:var(--ink);border-color:var(--amber)" onclick="addProject()">+ Нов проект</button></div>
+      <div>${groups.map((x, i) => `<button class="proj-row${!isBlank(project) && x.key === projKey(project.name) ? ' active' : ''}" onclick="showProject(projectGroups()[${i}].key)">
+        <span class="proj-main"><span class="proj-name">${esc(x.name)}</span><span class="proj-sub" style="display:block">${x.recs.length ? esc([...new Set(x.recs.map(r => levelName(r.level)))].join(', ')) : 'нема катови'}</span></span>
+        ${statBadge(x.recs)}<span aria-hidden="true">▸</span></button>`).join('') || '<p style="padding:16px">Нема проекти. Почни со „+ Нов проект“ и внеси име.</p>'}</div></div>`;
+    return;
   }
-  toast('Записникот е избришан');
+  el.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="btn btn-outline btn-sm" onclick="showProject(null)">◂ Сите проекти</button>
+      <button class="btn btn-outline btn-sm" onclick="renameProject()">Преименувај</button></div>
+    <div class="card"><div class="card-header"><h2 style="overflow-wrap:anywhere">${esc(g.name)}</h2></div>
+      <div>${g.recs.map(r => `<div class="level-line"><button class="proj-row${r.id === project.id ? ' active' : ''}" onclick="enterLevel('${esc(r.id)}')">
+          <span class="proj-main"><span class="proj-name">${esc(levelName(r.level))}</span>
+          <span class="proj-sub" style="display:block">${r.floor ? esc(r.floor) + '<br>' : ''}${countText(r.n || [0, 0, 0])}</span></span>${statBadge([r])}</button>
+          <button class="level-more" onclick="levelMenu('${esc(r.id)}')" aria-label="Повеќе за ${esc(levelName(r.level))}">⋮</button></div>`).join('')
+        || '<p style="padding:16px">Додади го првиот кат, на пример Темели или Приземје.</p>'}</div></div>
+    <button class="btn btn-ink" onclick="addLevel()">+ Додај кат</button>`;
 }
 
-function renderRecordsList() {
-  const el = document.getElementById('records-list'); if (!el) return;
-  const sorted = [...records].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-  el.innerHTML = sorted.map(r => {
-    const isActive = r.id === project.id;
-    return `
-    <div class="record-row${isActive ? ' active' : ''}">
-      <div class="record-info">
-        <div class="record-title">${esc(r.floor || 'Без позиција')}</div>
-        <div class="record-meta mono">${esc(r.name || '—')} · ${esc(r.date || '')}</div>
-      </div>
-      <div class="record-actions">
-        ${isActive
-          ? '<span class="record-badge">отворен</span>'
-          : `<button class="btn btn-outline btn-sm" onclick="openRecord('${r.id}')">Отвори</button>`}
-        <button class="btn btn-outline btn-sm" onclick="cloneRecordStructure('${r.id}')" title="Нов записник со иста структура и проектни вредности, без проверки">⧉ Структура</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')" aria-label="Избриши записник">✕</button>
-      </div>
-    </div>`;
-  }).join('');
+async function addProject() {
+  const name = (await askText('Име на проект:', 'Креирај') || '').trim();
+  if (!name) return;
+  if (projectGroups().some(g => g.key === projKey(name))) toast('Проектот веќе постои');
+  else newProjName = name;
+  showProject(projKey(name));
 }
+async function addLevel() {
+  const g = projectGroups().find(x => x.key === viewProj); if (!g) return;
+  const l = await askLevel('Кој кат се додава?', g.recs);
+  if (l === null) return;
+  startNewRecord(g, l);
+  renderProjects();
+  toast(levelName(l) + ' е додаден');
+}
+function enterLevel(id) {
+  if (id !== project.id && !openRecord(id)) return;
+  // отвори го модулот што има елементи; празен кат оди право на внес
+  const has = { beam: project.beams.length, column: project.columns.length, slab: project.slabs.length };
+  if (!has[activeModule]) setActiveModule(['column', 'beam', 'slab'].find(m => has[m]) || 'beam');
+  setTab(itemsOf(project).length ? 'site' : 'setup');
+  updateHeaderPct();
+  window.scrollTo(0, 0);
+}
+async function levelMenu(id) {
+  const r = records.find(x => x.id === id); if (!r) return;
+  const a = await askChoice(levelName(r.level) + (r.floor ? '\n' + r.floor : ''), ['Промени кат', 'Копирај на друг кат', 'Избриши']);
+  if (a === 0) {
+    const l = await askLevel('На кој кат припаѓа?', []);
+    if (l === null) return;
+    flushSave();
+    const p = localRecord(id); if (!p) { toast('Катот не може да се вчита'); return; }
+    p.level = l;
+    if (id === project.id) writeNow(); else putRecord(p);
+    renderProjects(); updateHeaderWhere();
+  } else if (a === 1) {
+    const l = await askLevel('На кој кат да се копираат елементите и проектните вредности, без проверките?', []);
+    if (l !== null) cloneRecordStructure(id, l);
+  } else if (a === 2) deleteRecord(id);
+}
+async function renameProject() {
+  const g = projectGroups().find(x => x.key === viewProj); if (!g) return;
+  const name = (await askText('Име на проект:', 'Сними', g.name) || '').trim();
+  if (!name || name === g.name) return;
+  if (projKey(name) !== g.key && projectGroups().some(x => x.key === projKey(name)) && !await askConfirm(`Веќе има проект „${name}“. Да се спојат катовите во еден проект?`)) return;
+  flushSave();
+  if (!g.recs.length) newProjName = name;
+  let bad = 0;
+  g.recs.forEach(r => {
+    const p = localRecord(r.id); if (!p) { bad++; return; }
+    p.name = name;
+    if (r.id === project.id) writeNow(); else putRecord(p);
+  });
+  if (bad) toast('Непреименувани катови: ' + bad);
+  viewProj = projKey(name);
+  renderProjects(); updateHeaderWhere();
+}
+function deleteText(id) {
+  const r = records.find(x => x.id === id) || {};
+  return `Избриши ${levelName(r.level)}${r.floor ? ' (' + r.floor + ')' : ''} од „${r.name || 'Без име'}“, со сите елементи, проверки и фотографии?\n\nОва не може да се врати.`;
+}
+function afterDelete() {
+  setTab('projects');
+  updateHeaderPct();
+  toast('Катот е избришан');
+}
+function updateHeaderWhere() {
+  const on = activeTab !== 'projects' && !isBlank(project);
+  document.getElementById('hdr-proj').textContent = on ? project.name || 'Без име' : 'Statera · градежен надзор';
+  document.getElementById('hdr-level').textContent = on ? '◂ ' + levelName(project.level) : 'Контрола на арматура';
+  document.getElementById('hdr-pct').style.display = on ? '' : 'none';
+}
+
+/* ── прашања во страницата ── */
+let dialogOpen = false;
+function openDialog(text, build) {
+  return new Promise(res => {
+    const d = document.createElement('dialog');
+    d.className = 'ask';
+    const p = document.createElement('p'); p.textContent = text; d.appendChild(p);
+    const done = v => { dialogOpen = false; d.close(); d.remove(); res(v); };
+    const box = cls => { const e = document.createElement('div'); e.className = cls; d.appendChild(e); return e; };
+    const btn = (parent, label, cls, v) => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = () => done(typeof v === 'function' ? v() : v); parent.appendChild(b); return b; };
+    build({ d, box, btn, done });
+    d.addEventListener('cancel', e => { e.preventDefault(); done(null); });
+    document.body.appendChild(d);
+    dialogOpen = true;
+    d.showModal();
+  });
+}
+const askConfirm = text => openDialog(text, ({ box, btn }) => { const r = box('ask-row'); btn(r, 'Откажи', 'btn btn-outline', false); btn(r, 'Да', 'btn btn-ink', true); });
+const askText = (text, ok, value) => openDialog(text, ({ d, box, btn, done }) => {
+  const i = document.createElement('input'); i.type = 'text'; i.id = 'ask-input'; i.value = value || ''; i.setAttribute('aria-label', text); d.appendChild(i);
+  i.addEventListener('keydown', e => { if (e.key === 'Enter') done(i.value); });
+  const r = box('ask-row'); btn(r, 'Откажи', 'btn btn-outline', null); btn(r, ok, 'btn btn-ink', () => i.value);
+});
+const askChoice = (text, options) => openDialog(text, ({ box, btn }) => {
+  const g = box('ask-levels'); g.style.gridTemplateColumns = '1fr';
+  options.forEach((o, i) => btn(g, o, '', i));
+  btn(box('ask-row'), 'Откажи', 'btn btn-outline', null);
+});
+const askLevel = (text, recs) => openDialog(text, ({ box, btn }) => {
+  const g = box('ask-levels');
+  LEVELS.forEach(l => {
+    const used = recs.some(r => r.level === l), b = btn(g, levelName(l), used ? 'used' : '', l);
+    if (used) { const s = document.createElement('small'); s.textContent = 'веќе постои, додава уште еден'; b.appendChild(s); }
+  });
+  btn(box('ask-row'), 'Откажи', 'btn btn-outline', null);
+});
 
 /* ────────────────────────────────────────────────────────────────
    BACKUP — export / import (проект + сите фотографии од IndexedDB)
@@ -1947,10 +2126,9 @@ async function importBackup(fileInput) {
     project = imported;
     resetViewState();
     writeNow();
-    renderSetup();
-    renderSite();
-    if (activeTab === 'report') await renderReport();
-    toast('Backup увезен како нов записник (' + photoCount + ' фотографии)');
+    viewProj = projKey(project.name);
+    setTab('projects');
+    toast('Вчитано (' + photoCount + ' фотографии)');
   } catch (e) {
     console.error(e);
     toast('Невалиден backup фајл');
@@ -2017,17 +2195,17 @@ function addColumn() {
   toast('Столб ' + name + ' е додаден');
 }
 
-function removeColumn(id) {
-  if (!confirm('Избриши столб и сите негови проверки?')) return;
+async function removeColumn(id) {
+  if (!await askConfirm('Избриши столб и сите негови проверки?')) return;
   deletePhotosOf(project.columns.filter(c => c.id === id));
   project.columns = project.columns.filter(c => c.id !== id);
   save(); renderSetup();
   if (activeTab === 'site') renderSiteBody();
 }
 
-function cloneColumn(id) {
+async function cloneColumn(id) {
   const col = project.columns.find(c => c.id === id); if (!col) return;
-  const input = prompt(`Клонирање на столб ${col.name} — внеси ознака за новиот столб:`, '');
+  const input = await askText(`Клонирање на столб ${col.name} — внеси ознака за новиот столб:`, 'Клонирај');
   if (input === null) return;
   const newName = input.trim();
   if (!newName) { toast('Внеси ознака'); return; }
@@ -2074,17 +2252,17 @@ function addSlab() {
   toast('Плоча ' + name + ' е додадена');
 }
 
-function removeSlab(id) {
-  if (!confirm('Избриши плоча и сите нејзини проверки?')) return;
+async function removeSlab(id) {
+  if (!await askConfirm('Избриши плоча и сите нејзини проверки?')) return;
   deletePhotosOf(project.slabs.filter(s => s.id === id));
   project.slabs = project.slabs.filter(s => s.id !== id);
   save(); renderSetup();
   if (activeTab === 'site') renderSiteBody();
 }
 
-function cloneSlab(id) {
+async function cloneSlab(id) {
   const slab = project.slabs.find(s => s.id === id); if (!slab) return;
-  const input = prompt(`Клонирање на плоча ${slab.name} — внеси ознака за новата плоча:`, '');
+  const input = await askText(`Клонирање на плоча ${slab.name} — внеси ознака за новата плоча:`, 'Клонирај');
   if (input === null) return;
   const newName = input.trim();
   if (!newName) { toast('Внеси ознака'); return; }
@@ -2108,6 +2286,7 @@ function toggleSlabDesign(id) { toggleColumnDesign(id); } // ист DOM pattern
 
 
 function setTab(tab) {
+  if (tab !== 'projects' && isBlank(project)) { toast('Прво избери проект и кат'); tab = 'projects'; }
   activeTab = tab;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + tab).classList.add('active');
@@ -2116,6 +2295,8 @@ function setTab(tab) {
   document.getElementById('tab-' + tab).setAttribute('aria-current', 'page');
   if (tab === 'site')   { renderSite(); updateStickyOffsets(); }
   if (tab === 'setup')  renderSetup();
+  if (tab === 'projects') renderProjects();
+  updateHeaderWhere();
   if (tab === 'report') renderReport();
 }
 
@@ -2200,10 +2381,10 @@ function addBeam() {
   toast('Греда ' + name + ' е додадена');
 }
 
-function cloneBeam(id) {
+async function cloneBeam(id) {
   const bm = project.beams.find(b => b.id === id);
   if (!bm) return;
-  const input = prompt(`Клонирање на греда ${bm.name} — внеси име на оската за новата греда:`, '');
+  const input = await askText(`Клонирање на греда ${bm.name} — внеси име на оската за новата греда:`, 'Клонирај');
   if (input === null) return; // откажано
   const newName = input.trim();
   if (!newName) { toast('Внеси име на оска за новата греда'); return; }
@@ -2237,8 +2418,8 @@ function cloneBeam(id) {
   toast('Греда ' + newName + ' е клонирана од ' + bm.name);
 }
 
-function removeBeam(id) {
-  if (!confirm('Избриши греда и сите нејзини проверки?')) return;
+async function removeBeam(id) {
+  if (!await askConfirm('Избриши греда и сите нејзини проверки?')) return;
   const bm = project.beams.find(b => b.id === id);
   if (bm) deletePhotosOf(bm.segments);
   project.beams = project.beams.filter(b => b.id !== id);
@@ -2291,6 +2472,8 @@ function patchCheck(beamId, segId, key, patch) {
   save();
   updateCheckRowUI(beamId, segId, key);
   updateStripSeg(seg);
+  const ab = document.getElementById('allbtn-' + segId);
+  if (ab) ab.outerHTML = checkAllBtn(beamId, seg);
   updateModuleProgress();
   updateHeaderPct();
 }
@@ -2311,23 +2494,31 @@ function maybeAutoCollapse(beamId, segId) {
   }
 }
 
+/* Ги означува само непрегледаните точки; ако нема такви, ги враќа обичните „во ред“. */
 function markAllOk(ctxId, segId) {
   const seg = findSegLike(ctxId, segId); if(!seg) return;
-  checksFor(seg.type).forEach(def => {
-    const existing = getCheck(seg, def.key);
-    seg.checks[def.key] = Object.assign({}, existing, withDefectHistory(existing, { status: 1 }));
-  });
-  save();
-  if (defectOnlyMode) {
-    renderSiteBody();
-  } else {
+  const all = checksFor(seg.type).map(def => ({ seg, def })), batch = 'a' + uid();
+  const todo = all.filter(t => getCheck(seg, t.def.key).status === 0);
+  const refresh = () => {
+    save();
+    if (defectOnlyMode) { renderSiteBody(); return; }
     rerenderItemCard(ctxId, seg);
     updateStripSeg(seg);
     updateModuleProgress();
     updateHeaderPct();
-    setTimeout(() => setSegCollapsed(segId, true), 250);
+  };
+  if (!todo.length) {
+    const plain = all.filter(t => isPlainOk(getCheck(seg, t.def.key)));
+    const mine = plain.filter(t => (getCheck(seg, t.def.key).batch || '')[0] === 'a');
+    if (!plain.length) { toast('Нема што да се врати, има само запишани наоди'); return; }
+    unmarkTargets(mine.length ? mine : plain);
+    refresh();
+    toast(seg.label + ': вратено како непрегледано');
+    return;
   }
-  toast(seg.label + ' — сè означено како во ред');
+  todo.forEach(({ def }) => { seg.checks[def.key] = Object.assign({}, getCheck(seg, def.key), { status: 1, batch }); });
+  refresh();
+  toast(seg.label + ': непрегледаното е означено во ред');
 }
 
 function rerenderItemCard(ctxId, seg) {
@@ -2692,6 +2883,11 @@ function toggleNote(segId, key) {
   if (!open) wrap.querySelector('textarea').focus();
 }
 
+function checkAllBtn(ctxId, seg) {
+  const st = segStats(seg), full = st.total > 0 && st.done === st.total;
+  return `<button class="check-all-btn${full ? ' undo' : ''}" id="allbtn-${seg.id}" onclick="event.stopPropagation(); markAllOk('${ctxId}','${seg.id}')" title="${full ? 'Ги враќа точките како непрегледани' : 'Ги означува непрегледаните точки во ' + esc(seg.label) + ' како во ред'}">${full ? '↶ Врати' : '✓ Сè ОК'}</button>`;
+}
+
 /* Една картичка за терен за сите елементи: сегмент од греда
    (потпора/поле/конзола), столб или плоча. ctxId е id на гредата,
    COL_CTX или SLAB_CTX. */
@@ -2726,9 +2922,7 @@ function renderSiteCard(ctxId, seg) {
         </div>
       </div>
       <div class="seg-header-right">
-        <button class="check-all-btn" onclick="event.stopPropagation(); markAllOk('${ctxId}','${seg.id}')" title="Ги означува сите точки во ${esc(seg.label)} како во ред">
-          ✓ Сè ОК
-        </button>
+        ${checkAllBtn(ctxId, seg)}
       </div>
     </div>
     <div class="seg-spec-strip ${stripCls}${spec?'':' empty'}">
@@ -2980,8 +3174,8 @@ function updateBeamSelectBorder() {
 ────────────────────────────────────────────────────────────────── */
 
 function renderSetup() {
-  renderRecordsList();
-  document.getElementById('inp-name').value       = project.name       || '';
+  document.getElementById('setup-title').textContent = (project.name || 'Без име') + ' · ' + levelName(project.level);
+  document.getElementById('inp-level').innerHTML = '<option value="">Без одреден кат</option>' + LEVELS.map(l => `<option value="${l}"${l === project.level ? ' selected' : ''}>${levelName(l)}</option>`).join('');
   document.getElementById('inp-floor').value      = project.floor      || '';
   document.getElementById('inp-supervisor').value = project.supervisor || '';
   document.getElementById('inp-contractor').value = project.contractor || '';
@@ -3096,7 +3290,7 @@ function copyDesignFromPrev(beamId, segId) {
   toast(seg.label + ' ← ' + prev.label);
 }
 
-function applyDesignToAll(beamId, segId) {
+async function applyDesignToAll(beamId, segId) {
   const beam = project.beams.find(b => b.id === beamId); if (!beam) return;
   const src = beam.segments.find(s => s.id === segId); if (!src) return;
   const fields = designFieldsFor(src.type);
@@ -3107,7 +3301,7 @@ function applyDesignToAll(beamId, segId) {
   if (!targets.length) { toast('Нема други ' + (TYPE_PLURAL[src.type] || 'сегменти')); return; }
   // потврда само ако би се пребришала различна, веќе внесена вредност
   const overwrites = targets.some(t => Object.keys(values).some(k => (t.design[k] || '').trim() && t.design[k].trim() !== values[k]));
-  if (overwrites && !confirm(`Некои ${TYPE_PLURAL[src.type]} веќе имаат различни вредности. Да се пребришат со вредностите од ${src.label}?`)) return;
+  if (overwrites && !await askConfirm(`Некои ${TYPE_PLURAL[src.type]} веќе имаат различни вредности. Да се пребришат со вредностите од ${src.label}?`)) return;
   targets.forEach(t => writeDesign(t, values));
   save();
   toast(`Применето на ${targets.length} ${TYPE_PLURAL[src.type]}`);
@@ -3462,7 +3656,7 @@ function renderQuickCard(beam, sameCount) {
         ${open ? '' : `<div class="q-sum">${esc(sum)}</div>`}
         <div class="q-state">${stateTxt}</div>
       </button>
-      ${complete ? `<div class="q-all done" style="display:flex;align-items:center;justify-content:center;text-align:center">✓ Готово</div>`
+      ${complete ? `<button class="q-all done" onclick="quickUndoAll('${beam.id}')" aria-label="Врати ја ${esc(beam.name)} како непрегледана">✓ Готово<small>↶ Врати</small></button>`
         : `<button class="q-all" onclick="quickAllOk('${beam.id}')">✓ ${st.defects ? 'Останатото во ред' : beam.slab ? 'Цела плоча во ред' : 'Цела греда во ред'}</button>`}
     </div>
     ${open ? quickGroups(beam).map(g => renderQuickRow(beam, g)).join('') + `
@@ -3472,7 +3666,7 @@ function renderQuickCard(beam, sameCount) {
 
 function renderQuickRow(beam, group) {
   const state = quickGroupState(beam, group);
-  const finds = quickTargets(beam, group).filter(({ seg, def }) => { const c = getCheck(seg, def.key); return c.status === 2 || isAccepted(c); });
+  const finds = quickTargets(beam, group).filter(({ seg, def }) => { const c = getCheck(seg, def.key); return c.status === 2 || isAccepted(c) || (c.status === 1 && c.wasDefect && c.fixedAt); });
   const formOpen = quickForm && quickForm.beamId === beam.id && quickForm.group === group.key;
   return `
   <div class="q-row ${state}">
@@ -3489,17 +3683,17 @@ function renderQuickRow(beam, group) {
 }
 
 function renderQuickFinding(beam, group, { seg, def }) {
-  const chk = getCheck(seg, def.key), cmp = checkComparison(seg, def, chk), acc = isAccepted(chk);
+  const chk = getCheck(seg, def.key), cmp = checkComparison(seg, def, chk), acc = isAccepted(chk), fixed = chk.status === 1 && !acc;
   const a = `'${beam.id}','${seg.id}','${def.key}'`;
   return `
-  <div class="q-find${acc ? ' accepted' : ''}">
-    <strong>${acc ? '✓ Прифатено отстапување' : '✕ Дефект'} · ${esc(seg.label)}</strong><br>${esc(def.label)}
+  <div class="q-find${acc || fixed ? ' accepted' : ''}">
+    <strong>${acc ? '✓ Прифатено отстапување' : fixed ? '✓ Отстранет дефект' : '✕ Дефект'} · ${esc(seg.label)}</strong><br>${esc(def.label)}
     ${cmp ? `<div class="q-diff${cmp.less ? ' less' : ''}">${esc(cmp.diff)}</div>` : ''}
     ${chk.note ? `<div>${esc(chk.note)}</div>` : ''}
     <div class="q-actions">
       <button class="check-action-btn" onclick="openQuickForm('${beam.id}','${group.key}','${seg.id}','${def.key}')">Измени</button>
       <button class="check-action-btn" id="photobtn-${seg.id}-${def.key}" onclick="document.getElementById('fileinp-${seg.id}-${def.key}').click()">📷 Фото <span>${chk.photos.length ? '(' + chk.photos.length + ')' : ''}</span></button>
-      ${acc ? '' : `<button class="check-action-btn" onclick="quickFixed(${a})">✓ Отстранет</button>`}
+      ${fixed ? `<button class="check-action-btn" onclick="quickReopen(${a})">↶ Врати како дефект</button>` : acc ? '' : `<button class="check-action-btn" onclick="quickFixed(${a})">✓ Отстранет</button>`}
       <button class="check-action-btn" onclick="quickDeleteFinding(${a})">Избриши</button>
       <input type="file" id="fileinp-${seg.id}-${def.key}" accept="image/*" capture="environment" multiple style="display:none" onchange="addPhotos(${a},this.files);this.value=''" />
     </div>
@@ -3518,35 +3712,67 @@ function toggleQuickCard(id) {
 }
 
 /* Ги означува како во ред само непрегледаните точки; дефектите остануваат. */
-function quickMarkOk(beam, targets, msg) {
-  const before = beam.segments.map(s => [s.id, JSON.stringify(s.checks)]);
+function quickMarkOk(beam, targets, msg, whole) {
+  const batch = (whole ? 'a' : 'g') + uid();
   let n = 0;
   targets.forEach(({ seg, def }) => {
     const ex = getCheck(seg, def.key);
     if (ex.status !== 0) return;
-    seg.checks[def.key] = Object.assign({}, ex, { status: 1 });
+    seg.checks[def.key] = Object.assign({}, ex, { status: 1, batch });
     n++;
   });
   if (!n) return false;
   quickForm = null;
   save();
   refreshQuickCard(beam.id);
-  toast(msg, { label: 'Врати', duration: 5000, onClick: () => {
-    before.forEach(([id, json]) => { const s = findSegLike(beam.id, id); if (s) s.checks = JSON.parse(json); });
-    save();
-    refreshQuickCard(beam.id);
-  } });
+  toast(msg, { label: 'Врати', duration: 6000, onClick: () => quickUnmark(beam.id, null, batch) });
   return true;
+}
+/* Обично „во ред“, без наод: смее да се врати на непрегледано. */
+const isPlainOk = c => c.status === 1 && !isAccepted(c) && !c.built && !(c.wasDefect && c.fixedAt);
+/* Враќа точки на непрегледано. Забелешките, фотографиите и наодите остануваат. */
+function unmarkTargets(targets) {
+  targets.forEach(({ seg, def }) => {
+    const c = Object.assign({}, getCheck(seg, def.key), { status: 0 });
+    delete c.batch;
+    if (!c.note && !(c.photos || []).length) delete seg.checks[def.key]; else seg.checks[def.key] = c;
+  });
+}
+function quickUnmark(beamId, groupKey, batch) {
+  const beam = quickBeam(beamId); if (!beam) return;
+  const groups = quickGroups(beam).filter(g => !groupKey || g.key === groupKey);
+  let list = groups.flatMap(g => quickTargets(beam, g)).filter(({ seg, def }) => isPlainOk(getCheck(seg, def.key)));
+  if (batch) list = list.filter(({ seg, def }) => getCheck(seg, def.key).batch === batch);
+  if (!list.length) { toast('Нема што да се врати, има само запишани наоди'); return; }
+  unmarkTargets(list);
+  quickForm = null;
+  save();
+  refreshQuickCard(beamId);
+  toast((beam.name || '') + ': вратено како непрегледано');
+}
+/* Копчето „Врати“ на картичката: само последното „цела позиција“, ако го имало; инаку сите обични „во ред“. */
+function quickUndoAll(beamId) {
+  const beam = quickBeam(beamId); if (!beam) return;
+  const whole = beam.segments.flatMap(s => Object.values(s.checks)).map(c => c.status === 1 && c.batch).filter(b => b && b[0] === 'a');
+  quickUnmark(beamId, null, whole[whole.length - 1] || null);
+}
+function quickReopen(beamId, segId, key) {
+  const seg = findSegLike(beamId, segId); if (!seg) return;
+  seg.checks[key] = Object.assign({}, getCheck(seg, key), { status: 2, fixedAt: null });
+  save();
+  refreshQuickCard(beamId);
+  toast('Вратено како дефект');
 }
 function quickAllOk(beamId) {
   const beam = quickBeam(beamId); if (!beam) return;
-  quickMarkOk(beam, quickGroups(beam).flatMap(g => quickTargets(beam, g)), `${beam.name}: ${beamStats(beam).defects ? 'останатото е' : 'сè е'} во ред`);
+  quickMarkOk(beam, quickGroups(beam).flatMap(g => quickTargets(beam, g)), `${beam.name}: ${beamStats(beam).defects ? 'останатото е' : 'сè е'} во ред`, true);
 }
 function quickGroupOk(beamId, groupKey) {
   const beam = quickBeam(beamId); if (!beam) return;
   const group = quickGroups(beam).find(g => g.key === groupKey);
-  if (!quickMarkOk(beam, quickTargets(beam, group), group.label + ': во ред') && quickGroupState(beam, group) === 'bad')
-    toast('Има запишан дефект. Кога ќе се поправи, избери „Отстранет“');
+  if (quickMarkOk(beam, quickTargets(beam, group), group.label + ': во ред')) return;
+  if (quickGroupState(beam, group) === 'bad') toast('Има запишан дефект. Кога ќе се поправи, избери „Отстранет“');
+  else quickUnmark(beamId, groupKey); // втор допир на ✓ го враќа означувањето
 }
 
 /* ── Внес на отстапување ── */
@@ -3712,10 +3938,10 @@ function quickFixed(beamId, segId, key) {
   refreshQuickCard(beamId);
   toast('Означено како отстранет дефект');
 }
-function quickDeleteFinding(beamId, segId, key) {
-  if (!confirm('Избриши го наодот заедно со забелешката и фотографиите?\nТочката ќе биде непрегледана.')) return;
+async function quickDeleteFinding(beamId, segId, key) {
+  if (!await askConfirm('Избриши го наодот заедно со забелешката и фотографиите?\nТочката ќе биде непрегледана.')) return;
   const seg = findSegLike(beamId, segId); if (!seg) return;
-  getCheck(seg, key).photos.forEach(finalizePhotoDelete);
+  (getCheck(seg, key).photos || []).forEach(finalizePhotoDelete);
   delete seg.checks[key];
   quickForm = null;
   save();
@@ -3901,7 +4127,8 @@ async function renderReport() {
     </div>
     <table class="report-meta-table">
       <tr><td>Објект</td><td>${esc(project.name||'—')}</td></tr>
-      <tr><td>Позиција</td><td>${esc(project.floor||'—')}</td></tr>
+      <tr><td>Кат</td><td>${esc(levelName(project.level))}</td></tr>
+      <tr><td>Кота / позиција</td><td>${esc(project.floor||'—')}</td></tr>
       <tr><td>Прегледани греди</td><td class="mono">${short && project.beams.length ? `${beamsS.filter(isDone).length} / ${beamsS.length}` : project.beams.map(b=>esc(b.name+' ('+b.b+'/'+b.d+')')).join(', ')||'—'}</td></tr>
       <tr><td>Прегледани столбови</td><td class="mono">${project.columns.map(c=>esc(c.name+(c.dim?' '+c.dim+' см':''))).join(', ')||'—'}</td></tr>
       <tr><td>Прегледани плочи</td><td class="mono">${short && project.slabs.length ? `${slabsS.filter(isDone).length} / ${slabsS.length}` : project.slabs.map(s=>esc(s.name+(s.d?' d='+s.d+' см':''))).join(', ')||'—'}</td></tr>
@@ -3953,16 +4180,14 @@ document.addEventListener('DOMContentLoaded', () => {
   loadSaved();
   updateHeaderPct();
   document.getElementById('app-version').textContent = 'v' + APP_VERSION;
-  // празен записник (прво отворање) → директно во „Внес"
-  const isEmpty = !project.beams.length && !project.columns.length && !project.slabs.length;
-  if (isEmpty) setTab('setup');
-  else { renderSite(); updateStickyOffsets(); }
+  if (itemsOf(project).length) enterLevel(project.id); else setTab('projects');
+  updateStickyOffsets();
   // Линк од видот index.html#vnesi=ime.json вчитува запис од папката import (само од истиот сервер)
   const linked = (location.hash.match(/^#vnesi=([\w.-]+\.json)$/) || [])[1];
   if (linked) {
     history.replaceState(null, '', location.pathname + location.search);
     fetch('import/' + linked).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-      .then(b => importBackup({ files: [b], value: '' })).then(() => setTab('site'))
+      .then(b => importBackup({ files: [b], value: '' })).then(() => enterLevel(project.id))
       .catch(() => toast('Записот од линкот не може да се вчита'));
   }
 });

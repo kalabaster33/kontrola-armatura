@@ -11,7 +11,7 @@
      · Google Fonts      → се кешираат при прво вчитување
    ═══════════════════════════════════════════════════════════════ */
 
-const CACHE_VERSION = 'armatura-brz-v4';
+const CACHE_VERSION = 'armatura-brz-v6';
 
 const PRECACHE = [
   './',
