@@ -746,6 +746,17 @@ img { display: block; max-width: 100%; }
 .level-line:first-child { border-top: none; }
 .level-line .proj-row { border-top: none; flex: 1; min-width: 0; }
 .level-more { flex: none; width: 52px; font-size: 22px; font-weight: 800; color: var(--muted); border-left: 1px solid var(--line); }
+.kota { font-family: var(--font-mono); font-weight: 700; white-space: nowrap; }
+.lvl-bar { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; padding-bottom: 2px; }
+.lvl-bar button { flex: none; border: 2px solid var(--ink); background: var(--white); padding: 6px 12px; min-height: 48px; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.2; }
+.lvl-bar button .kota { display: block; font-size: 13px; }
+.lvl-bar button.active { background: var(--ink); color: var(--amber); }
+.proj-block { border-top: 2px solid var(--line); }
+.proj-block:first-child { border-top: none; }
+.proj-block .proj-row { border-top: none; }
+.proj-block .lvl-bar { flex-wrap: wrap; padding: 0 14px 14px; margin: 0; }
+.level-new { border-top: 2px dashed var(--line); color: var(--muted); }
+.level-new .proj-name { font-weight: 700; }
 .q-all small { display: block; font-size: 11px; font-weight: 700; text-decoration: underline; margin-top: 3px; }
 .check-all-btn.undo { background: var(--white); color: var(--ink); }
 </style>
@@ -785,6 +796,7 @@ img { display: block; max-width: 100%; }
 
     <!-- ══ SETUP SCREEN ══════════════════════════════════════════ -->
     <section id="screen-setup" class="screen">
+      <div class="lvl-bar" id="lvl-setup"></div>
 
       <!-- Objekt -->
       <div class="card">
@@ -801,8 +813,12 @@ img { display: block; max-width: 100%; }
               <select id="inp-level" onchange="patchProject('level', this.value === '' ? undefined : +this.value); updateHeaderWhere()"></select>
             </div>
             <div class="field">
-              <label class="label" for="inp-floor">Кота или позиција</label>
-              <input id="inp-floor" type="text" placeholder="+3.06, позиција 100" oninput="patchProject('floor', this.value)" />
+              <label class="label" for="inp-kota">Кота на плочата (m)</label>
+              <input id="inp-kota" type="text" inputmode="text" class="mono" placeholder="+3.06" onchange="setKota(this.value)" />
+            </div>
+            <div class="field">
+              <label class="label" for="inp-floor">Опис или позиција</label>
+              <input id="inp-floor" type="text" placeholder="Платформа 100" oninput="patchProject('floor', this.value)" />
             </div>
             <div class="field">
               <label class="label" for="inp-supervisor">Надзорен инженер</label>
@@ -943,6 +959,7 @@ img { display: block; max-width: 100%; }
     <section id="screen-site" class="screen active">
 
       <div id="site-sticky">
+        <div class="lvl-bar" id="lvl-site"></div>
         <div class="seg-control" id="site-module-ctrl">
           <button onclick="setActiveModule('beam')"   id="site-mod-beam"   class="active">🔹 Греди</button>
           <button onclick="setActiveModule('column')" id="site-mod-column">🔸 Столбови</button>
@@ -1028,7 +1045,7 @@ img { display: block; max-width: 100%; }
 'use strict';
 
 /* Верзија на апликацијата — при објава зголеми ја заедно со CACHE_VERSION во sw.js. */
-const APP_VERSION = '6';
+const APP_VERSION = '7';
 
 /* ────────────────────────────────────────────────────────────────
    CHECK DEFINITIONS
@@ -1803,13 +1820,13 @@ function resetViewState() {
 }
 
 /* Нов празен кат во проектот g; надзорот и изведувачот се преземаат од истиот проект. */
-function startNewRecord(g, level) {
+function startNewRecord(g, level, kota) {
   flushSave();
   const from = g.recs.map(r => localRecord(r.id)).find(Boolean) || {};
   if (isBlank(project)) dropRecord(project.id);
   project = {
     id: 'r_' + uid(),
-    name: g.name, level, floor: '',
+    name: g.name, level, kota, floor: '',
     supervisor: from.supervisor || '',
     contractor: from.contractor || '',
     date: today(),
@@ -1822,7 +1839,7 @@ function startNewRecord(g, level) {
 
 /* Нов записник со иста структура (греди/столбови/плочи + проектни
    вредности) но без проверки, забелешки и фотографии — за типски етажи. */
-function cloneRecordStructure(id, level) {
+function cloneRecordStructure(id, level, kota) {
   flushSave();
   const src = localRecord(id);
   if (!src) { toast('Катот не може да се вчита'); return; }
@@ -1832,7 +1849,7 @@ function cloneRecordStructure(id, level) {
   project = {
     id: 'r_' + uid(),
     name: src.name || '',
-    level,
+    level, kota,
     floor: '',
     supervisor: src.supervisor || '',
     contractor: src.contractor || '',
@@ -1867,8 +1884,54 @@ const itemsOf = p => [...(p.beams || []).flatMap(b => b.segments || []), ...(p.c
 const projKey = n => (n || '').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
 const isBlank = p => !p.name && !p.floor && !(p.beams || []).length && !itemsOf(p).length;
 function metaOf(p, updatedAt, stat) {
-  return { id: p.id, name: p.name || '', floor: p.floor || '', level: p.level, date: p.date || '', updatedAt,
+  return { id: p.id, name: p.name || '', floor: p.floor || '', level: p.level, kota: p.kota, date: p.date || '', updatedAt,
     n: [(p.columns || []).length, (p.beams || []).length, (p.slabs || []).length], stat: stat ? { done: stat.done, total: stat.total, defects: stat.defects } : null };
+}
+
+/* Кота на плочата над катот. Ако не е внесена посебно, се чита од описот. */
+function kotaOf(r) {
+  if (r.kota !== undefined) return r.kota;
+  const m = (r.floor || '').match(/([+\-−±])\s*(\d+)[.,](\d{2})(?!\d)/);
+  return m ? m[1].replace('−', '-') + m[2] + '.' + m[3] : '';
+}
+/* „6,46“, „6.46“ и „646“ се внесуваат како +6.46; null = неисправно */
+function parseKota(raw) {
+  const s = String(raw || '').replace(/\s|m$/g, '').replace('−', '-').replace(',', '.');
+  if (!s) return '';
+  const m = s.match(/^([+\-±]?)(\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const v = /^\d{3,4}$/.test(m[2]) ? +m[2] / 100 : +m[2];
+  return (v === 0 ? '±' : m[1] === '-' ? '-' : '+') + v.toFixed(2);
+}
+const levelLabel = r => levelName(r.level) + (kotaOf(r) ? ' · ' + kotaOf(r) : '');
+function setKota(raw) {
+  const k = parseKota(raw);
+  if (k === null) { toast('Внеси кота во метри, на пример +6.46'); renderSetup(); return; }
+  patchProject('kota', k);
+  document.getElementById('inp-kota').value = k;
+  updateHeaderWhere();
+}
+/* Прашање за кота; undefined = откажано. */
+async function askKota(level, ok, value) {
+  for (;;) {
+    const raw = await askText(levelName(level) + '\nКота на плочата во m, на пример +6.46 (може и да остане празно):', ok, value);
+    if (raw === null) return undefined;
+    const k = parseKota(raw);
+    if (k !== null) return k;
+    toast('Внеси кота во метри, на пример +6.46');
+  }
+}
+/* Лента со катовите на проектот, за избор со еден допир. */
+function levelChips(g) {
+  return g.recs.map(r => `<button class="${r.id === project.id ? 'active' : ''}" onclick="enterLevel('${esc(r.id)}')">${esc(levelName(r.level))}${kotaOf(r) ? `<span class="kota">${esc(kotaOf(r))}</span>` : ''}</button>`).join('');
+}
+function renderLevelBars() {
+  const g = isBlank(project) ? null : projectGroups().find(x => x.key === projKey(project.name));
+  ['lvl-site', 'lvl-setup'].forEach(id => {
+    const el = document.getElementById(id), x = el.scrollLeft;
+    el.innerHTML = g ? levelChips(g) + '<button onclick="openProjects()" aria-label="Додади или смени кат">+ Кат</button>' : '';
+    el.scrollLeft = x;
+  });
 }
 
 let viewProj = null;      // отворен проект на екранот „Проекти“ (клуч), null = листа
@@ -1911,21 +1974,29 @@ function renderProjects() {
     viewProj = null;
     el.innerHTML = `<div class="card"><div class="card-header"><h2>Проекти</h2>
         <button class="btn btn-sm" style="background:var(--amber);color:var(--ink);border-color:var(--amber)" onclick="addProject()">+ Нов проект</button></div>
-      <div>${groups.map((x, i) => `<button class="proj-row${!isBlank(project) && x.key === projKey(project.name) ? ' active' : ''}" onclick="showProject(projectGroups()[${i}].key)">
-        <span class="proj-main"><span class="proj-name">${esc(x.name)}</span><span class="proj-sub" style="display:block">${x.recs.length ? esc([...new Set(x.recs.map(r => levelName(r.level)))].join(', ')) : 'нема катови'}</span></span>
-        ${statBadge(x.recs)}<span aria-hidden="true">▸</span></button>`).join('') || '<p style="padding:16px">Нема проекти. Почни со „+ Нов проект“ и внеси име.</p>'}</div></div>`;
+      <div>${groups.map((x, i) => `<div class="proj-block"><button class="proj-row${!isBlank(project) && x.key === projKey(project.name) ? ' active' : ''}" onclick="showProject(projectGroups()[${i}].key)">
+        <span class="proj-main"><span class="proj-name">${esc(x.name)}</span></span>${statBadge(x.recs)}<span aria-hidden="true">▸</span></button>
+        <div class="lvl-bar">${levelChips(x)}<button onclick="showProject(projectGroups()[${i}].key)">+ Кат</button></div></div>`).join('') || '<p style="padding:16px">Нема проекти. Почни со „+ Нов проект“ и внеси име.</p>'}</div></div>`;
     return;
   }
   el.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:12px">
       <button class="btn btn-outline btn-sm" onclick="showProject(null)">◂ Сите проекти</button>
       <button class="btn btn-outline btn-sm" onclick="renameProject()">Преименувај</button></div>
     <div class="card"><div class="card-header"><h2 style="overflow-wrap:anywhere">${esc(g.name)}</h2></div>
-      <div>${g.recs.map(r => `<div class="level-line"><button class="proj-row${r.id === project.id ? ' active' : ''}" onclick="enterLevel('${esc(r.id)}')">
-          <span class="proj-main"><span class="proj-name">${esc(levelName(r.level))}</span>
+      <div>${levelRows(g)}</div></div>
+    <button class="btn btn-ink" onclick="addLevel()">+ Друг кат</button>`;
+}
+/* Постоечките катови и, меѓу нив, вообичаените што уште ги нема: допир ги додава. */
+function levelRows(g) {
+  const have = g.recs.map(r => r.level).filter(l => l !== undefined && l !== null);
+  const top = Math.max(0, ...have.filter(l => l > 0 && l < 90)) + 1;
+  const rows = g.recs.map(r => ({ l: r.level === undefined || r.level === null ? 999 : r.level, r }));
+  LEVELS.filter(l => (l === -10 || (l >= 0 && l <= top)) && !have.includes(l)).forEach(l => rows.push({ l }));
+  return rows.sort((a, b) => a.l - b.l).map(({ l, r }) => r ? `<div class="level-line"><button class="proj-row${r.id === project.id ? ' active' : ''}" onclick="enterLevel('${esc(r.id)}')">
+          <span class="proj-main"><span class="proj-name">${esc(levelName(r.level))}${kotaOf(r) ? ` <span class="kota">${esc(kotaOf(r))}</span>` : ''}</span>
           <span class="proj-sub" style="display:block">${r.floor ? esc(r.floor) + '<br>' : ''}${countText(r.n || [0, 0, 0])}</span></span>${statBadge([r])}</button>
-          <button class="level-more" onclick="levelMenu('${esc(r.id)}')" aria-label="Повеќе за ${esc(levelName(r.level))}">⋮</button></div>`).join('')
-        || '<p style="padding:16px">Додади го првиот кат, на пример Темели или Приземје.</p>'}</div></div>
-    <button class="btn btn-ink" onclick="addLevel()">+ Додај кат</button>`;
+          <button class="level-more" onclick="levelMenu('${esc(r.id)}')" aria-label="Повеќе за ${esc(levelName(r.level))}">⋮</button></div>`
+    : `<button class="proj-row level-new" onclick="addLevel(${l})"><span class="proj-main"><span class="proj-name">+ ${levelName(l)}</span><span class="proj-sub" style="display:block">${levelHint(l)}</span></span></button>`).join('');
 }
 
 async function addProject() {
@@ -1935,13 +2006,15 @@ async function addProject() {
   else newProjName = name;
   showProject(projKey(name));
 }
-async function addLevel() {
+async function addLevel(level) {
   const g = projectGroups().find(x => x.key === viewProj); if (!g) return;
-  const l = await askLevel('Кој кат се додава?', g.recs);
+  const l = level === undefined ? await askLevel('Кој кат се додава?', g.recs) : level;
   if (l === null) return;
-  startNewRecord(g, l);
+  const k = await askKota(l, 'Додај');
+  if (k === undefined) return;
+  startNewRecord(g, l, k);
   renderProjects();
-  toast(levelName(l) + ' е додаден');
+  toast(levelLabel(project) + ' е додаден');
 }
 function enterLevel(id) {
   if (id !== project.id && !openRecord(id)) return;
@@ -1954,7 +2027,7 @@ function enterLevel(id) {
 }
 async function levelMenu(id) {
   const r = records.find(x => x.id === id); if (!r) return;
-  const a = await askChoice(levelName(r.level) + (r.floor ? '\n' + r.floor : ''), ['Промени кат', 'Копирај на друг кат', 'Избриши']);
+  const a = await askChoice(levelLabel(r) + (r.floor ? '\n' + r.floor : ''), ['Промени кат', 'Копирај на друг кат', 'Кота на плочата', 'Избриши']);
   if (a === 0) {
     const l = await askLevel('На кој кат припаѓа?', []);
     if (l === null) return;
@@ -1965,8 +2038,18 @@ async function levelMenu(id) {
     renderProjects(); updateHeaderWhere();
   } else if (a === 1) {
     const l = await askLevel('На кој кат да се копираат елементите и проектните вредности, без проверките?', []);
-    if (l !== null) cloneRecordStructure(id, l);
-  } else if (a === 2) deleteRecord(id);
+    if (l === null) return;
+    const k = await askKota(l, 'Копирај');
+    if (k !== undefined) cloneRecordStructure(id, l, k);
+  } else if (a === 2) {
+    const k = await askKota(r.level, 'Сними', kotaOf(r));
+    if (k === undefined) return;
+    flushSave();
+    const p = localRecord(id); if (!p) { toast('Катот не може да се вчита'); return; }
+    p.kota = k;
+    if (id === project.id) writeNow(); else putRecord(p);
+    renderProjects();
+  } else if (a === 3) deleteRecord(id);
 }
 async function renameProject() {
   const g = projectGroups().find(x => x.key === viewProj); if (!g) return;
@@ -1987,7 +2070,7 @@ async function renameProject() {
 }
 function deleteText(id) {
   const r = records.find(x => x.id === id) || {};
-  return `Избриши ${levelName(r.level)}${r.floor ? ' (' + r.floor + ')' : ''} од „${r.name || 'Без име'}“, со сите елементи, проверки и фотографии?\n\nОва не може да се врати.`;
+  return `Избриши ${levelLabel(r)}${r.floor ? ' (' + r.floor + ')' : ''} од „${r.name || 'Без име'}“, со сите елементи, проверки и фотографии?\n\nОва не може да се врати.`;
 }
 function afterDelete() {
   setTab('projects');
@@ -1997,8 +2080,9 @@ function afterDelete() {
 function updateHeaderWhere() {
   const on = activeTab !== 'projects' && !isBlank(project);
   document.getElementById('hdr-proj').textContent = on ? project.name || 'Без име' : 'Statera · градежен надзор';
-  document.getElementById('hdr-level').textContent = on ? '◂ ' + levelName(project.level) : 'Контрола на арматура';
+  document.getElementById('hdr-level').textContent = on ? '◂ ' + levelLabel(project) : 'Контрола на арматура';
   document.getElementById('hdr-pct').style.display = on ? '' : 'none';
+  renderLevelBars();
 }
 
 /* ── прашања во страницата ── */
@@ -3174,8 +3258,9 @@ function updateBeamSelectBorder() {
 ────────────────────────────────────────────────────────────────── */
 
 function renderSetup() {
-  document.getElementById('setup-title').textContent = (project.name || 'Без име') + ' · ' + levelName(project.level);
+  document.getElementById('setup-title').textContent = (project.name || 'Без име') + ' · ' + levelLabel(project);
   document.getElementById('inp-level').innerHTML = '<option value="">Без одреден кат</option>' + LEVELS.map(l => `<option value="${l}"${l === project.level ? ' selected' : ''}>${levelName(l)}</option>`).join('');
+  document.getElementById('inp-kota').value       = kotaOf(project);
   document.getElementById('inp-floor').value      = project.floor      || '';
   document.getElementById('inp-supervisor').value = project.supervisor || '';
   document.getElementById('inp-contractor').value = project.contractor || '';
@@ -4127,8 +4212,8 @@ async function renderReport() {
     </div>
     <table class="report-meta-table">
       <tr><td>Објект</td><td>${esc(project.name||'—')}</td></tr>
-      <tr><td>Кат</td><td>${esc(levelName(project.level))}</td></tr>
-      <tr><td>Кота / позиција</td><td>${esc(project.floor||'—')}</td></tr>
+      <tr><td>Кат</td><td>${esc(levelName(project.level))}${kotaOf(project) ? ', плоча на кота ' + esc(kotaOf(project)) + ' m' : ''}</td></tr>
+      <tr><td>Опис / позиција</td><td>${esc(project.floor||'—')}</td></tr>
       <tr><td>Прегледани греди</td><td class="mono">${short && project.beams.length ? `${beamsS.filter(isDone).length} / ${beamsS.length}` : project.beams.map(b=>esc(b.name+' ('+b.b+'/'+b.d+')')).join(', ')||'—'}</td></tr>
       <tr><td>Прегледани столбови</td><td class="mono">${project.columns.map(c=>esc(c.name+(c.dim?' '+c.dim+' см':''))).join(', ')||'—'}</td></tr>
       <tr><td>Прегледани плочи</td><td class="mono">${short && project.slabs.length ? `${slabsS.filter(isDone).length} / ${slabsS.length}` : project.slabs.map(s=>esc(s.name+(s.d?' d='+s.d+' см':''))).join(', ')||'—'}</td></tr>
