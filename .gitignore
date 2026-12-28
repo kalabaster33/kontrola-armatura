@@ -1,0 +1,9 @@
+# Se objavuva SAMO aplikacijata. Proektnite podatoci (import/) nikogash ne odat vo repozitoriumot.
+*
+!.gitignore
+!index.html
+!sw.js
+!manifest.webmanifest
+!icons/
+!icons/*.png
+!icons/*.svg

@@ -1,0 +1,3989 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#FBBF24" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Арматура" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="description" content="Приемна контрола на арматура во греди, столбови и плочи — со фотографии и записник." />
+<title>Брз преглед · Контрола на арматура · Statera</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+
+<style>
+/* ── TOKENS ─────────────────────────────────────────────────────── */
+:root {
+  --ink:      #18181B;   /* zinc-900  */
+  --ink2:     #3F3F46;   /* zinc-700  */
+  --muted:    #71717A;   /* zinc-500  */
+  --line:     #D4D4D8;   /* zinc-300  */
+  --bg:       #F4F4F5;   /* zinc-100  */
+  --white:    #FFFFFF;
+  --amber:    #FBBF24;   /* amber-400 */
+  --amber-dk: #92400E;   /* amber-900 */
+  --green:    #059669;   /* emerald-600 */
+  --red:      #DC2626;   /* red-600   */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Mono', monospace;
+  --header-h: 64px;       /* се пресметува динамички од JS */
+  --site-sticky-h: 150px; /* се пресметува динамички од JS */
+}
+
+/* ── RESET ───────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100%;
+  font-size: 15px;
+  line-height: 1.5;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, textarea, select { font-family: inherit; }
+img { display: block; max-width: 100%; }
+
+/* ── SCROLLBAR SLIMMING ──────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: var(--line); }
+
+/* ── TYPOGRAPHY ──────────────────────────────────────────────────── */
+.label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.mono { font-family: var(--font-mono); }
+
+/* ── LAYOUT ──────────────────────────────────────────────────────── */
+#app { display: flex; flex-direction: column; min-height: 100dvh; }
+
+/* ── HEADER ──────────────────────────────────────────────────────── */
+#header {
+  background: var(--amber);
+  border-bottom: 4px solid var(--ink);
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+#header .brand-sub {
+  font-size: 10px; font-weight: 700; letter-spacing: .3em;
+  text-transform: uppercase; color: var(--amber-dk);
+}
+#header h1 { font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: -.02em; }
+#header .pct { font-family: var(--font-mono); font-size: 28px; font-weight: 800; line-height: 1; }
+#header .save-lbl {
+  font-size: 10px; font-weight: 700; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--amber-dk); text-align: right;
+}
+
+/* ── MAIN ────────────────────────────────────────────────────────── */
+#main { flex: 1; max-width: 720px; width: 100%; margin: 0 auto; }
+
+/* ── BOTTOM NAV ──────────────────────────────────────────────────── */
+#nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  background: var(--white);
+  border-top: 4px solid var(--ink);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+#nav button {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  gap: 3px; padding: 10px 4px;
+  font-size: 10px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--muted);
+  transition: background .1s, color .1s;
+}
+#nav button.active { background: var(--ink); color: var(--amber); }
+#nav button svg { width: 22px; height: 22px; }
+
+/* ── SCREENS ─────────────────────────────────────────────────────── */
+.screen { display: none; padding: 16px 16px 100px; }
+.screen.active { display: block; }
+
+/* ── FORM FIELDS ─────────────────────────────────────────────────── */
+.field-group { display: grid; gap: 12px; }
+.field-group.cols-2 { grid-template-columns: 1fr 1fr; }
+.field-group.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+@media (max-width: 540px) {
+  .field-group.cols-2 { grid-template-columns: 1fr; }
+  .field-group.cols-4 { grid-template-columns: 1fr 1fr; }
+}
+.field input, .field textarea, .field select {
+  width: 100%;
+  border: 2px solid var(--ink);
+  background: var(--white);
+  padding: 8px 12px;
+  font-size: 15px;
+  outline: none;
+  transition: background .1s;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  background: #FFFBEB;
+  box-shadow: 0 0 0 3px #FDE68A;
+}
+.field input.mono, .field textarea.mono { font-family: var(--font-mono); }
+
+/* ── CARDS / SECTIONS ────────────────────────────────────────────── */
+.card { background: var(--white); border: 2px solid var(--ink); margin-bottom: 16px; }
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--ink); color: var(--white);
+}
+.card-header.amber { background: var(--amber); color: var(--ink); }
+.card-header h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; display: flex; align-items: center; gap: 8px; }
+.card-body { padding: 14px; }
+
+/* ── BTN ─────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 18px;
+  font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  border: 2px solid var(--ink);
+  cursor: pointer; transition: opacity .1s;
+}
+.btn:active { opacity: .75; }
+.btn-ink { background: var(--ink); color: var(--amber); border-color: var(--ink); }
+.btn-outline { background: var(--white); color: var(--ink); }
+.btn-sm { padding: 6px 10px; font-size: 11px; }
+.btn-danger { background: var(--red); color: var(--white); border-color: var(--red); }
+
+/* ── PROGRESS ────────────────────────────────────────────────────── */
+.progress-wrap { margin-top: 6px; }
+.progress-meta { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+.progress-meta .has-defects { color: var(--red); }
+.progress-bar { margin-top: 4px; height: 6px; background: var(--line); }
+.progress-fill { height: 100%; transition: width .3s; }
+.progress-fill.ok { background: var(--green); }
+.progress-fill.bad { background: var(--red); }
+
+/* ── AXIS STRIP ──────────────────────────────────────────────────── */
+#axis-strip-wrap {
+  margin-top: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* Шема на гредата: сегментите се допираат (континуирана греда), секој
+   со горна/долна арматура, узенгии (густина според чекорот) и столб под потпорите. */
+#axis-strip {
+  display: flex; align-items: flex-start; gap: 0;
+  padding: 2px 0 4px;
+  min-width: max-content;
+}
+.strip-seg { display: flex; flex-direction: column; align-items: stretch; cursor: pointer; }
+.strip-seg.support    { width: 46px; }
+.strip-seg.span       { width: 104px; }
+.strip-seg.cantilever { width: 72px; }
+.strip-seg.dim { opacity: .25; pointer-events: none; }
+.strip-rebar {
+  height: 13px; line-height: 13px; text-align: center;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--ink2);
+  white-space: nowrap; overflow: hidden;
+}
+.strip-seg-block {
+  position: relative; height: 30px;
+  border: 2px solid var(--ink); margin-left: -2px; /* соседните сегменти делат раб */
+  transition: border-color .15s;
+}
+.strip-seg:first-child .strip-seg-block { margin-left: 0; }
+.strip-seg-block svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.strip-seg-block.active  { border-color: var(--amber); border-width: 3px; z-index: 1; }
+/* столб под потпората */
+.strip-col { height: 7px; width: 60%; margin: 0 auto; background: var(--ink); }
+.strip-seg:not(.support) .strip-col { visibility: hidden; }
+.strip-seg-lbl { font-family: var(--font-mono); font-size: 10px; color: var(--muted); white-space: nowrap; text-align: center; margin-top: 2px; }
+.strip-seg-lbl.active { font-weight: 700; color: var(--ink); }
+/* colours */
+.sc-none  { background: var(--line); }
+.sc-ok    { background: var(--green); }
+.sc-bad   { background: var(--red); }
+.sc-part  { background: #FCD34D; }
+
+/* ── SITE: STICKY TOP ────────────────────────────────────────────── */
+#site-sticky {
+  position: sticky; top: var(--header-h); z-index: 30;
+  background: var(--white);
+  border-bottom: 2px solid var(--ink);
+  padding: 10px 14px;
+}
+.site-toolbar { display: flex; gap: 8px; align-items: stretch; }
+#beam-select {
+  flex: 1; min-width: 0;
+  border: 2px solid var(--ink);
+  border-left: 6px solid var(--ink); /* се менува динамички според статус на гредата */
+  background: var(--white);
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  outline: none;
+  transition: border-left-color .15s;
+}
+#beam-select.status-bad    { border-left-color: var(--red); }
+#beam-select.status-ok     { border-left-color: var(--green); }
+#beam-select.status-part   { border-left-color: var(--amber); }
+#beam-select.status-none   { border-left-color: var(--ink); }
+.filter-toggle-btn {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 6px;
+  border: 2px solid var(--red);
+  background: var(--white);
+  color: var(--red);
+  padding: 0 12px;
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  white-space: nowrap;
+  transition: background .12s, color .12s;
+}
+.filter-toggle-btn.active { background: var(--red); color: var(--white); }
+@media (max-width: 420px) {
+  #defect-filter-label { display: none; }   /* на телефон: само икона + број */
+  .filter-toggle-btn { padding: 0 10px; }
+  .icon-toggle-btn { width: 36px; }
+  /* на телефон изборот на греда е во свој ред, за да се гледа целото име */
+  .site-toolbar { flex-wrap: wrap; }
+  #beam-select { flex: 1 1 100%; }
+  .filter-toggle-btn { flex: 1; justify-content: center; min-height: 36px; }
+}
+
+.icon-toggle-btn {
+  flex-shrink: 0; width: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--line);
+  background: var(--white);
+  color: var(--ink2);
+  font-size: 16px; line-height: 1;
+  transition: background .1s, border-color .1s;
+}
+.icon-toggle-btn:active { background: var(--bg); border-color: var(--ink); }
+
+/* ── SEGMENT CARD ────────────────────────────────────────────────── */
+.seg-card { background: var(--white); border: 2px solid var(--ink); margin: 14px 0; scroll-margin-top: calc(var(--header-h) + var(--site-sticky-h) + 8px); }
+.seg-card.collapsed .seg-spec-strip,
+.seg-card.collapsed .check-row { display: none; }
+.seg-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  cursor: pointer;
+  user-select: none;
+}
+.seg-header:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
+.seg-header.support    { background: var(--ink); color: var(--white); }
+.seg-header.span       { background: var(--amber); color: var(--ink); }
+.seg-header.cantilever { background: #4C1D95; color: var(--white); } /* violet-900 */
+.seg-header.slab       { background: #78350F; color: var(--white); } /* amber-900 — плоча */
+.seg-header .seg-meta  { font-family: var(--font-mono); font-size: 11px; opacity: .75; margin-top: 2px; }
+
+.seg-spec-strip.cantilever {
+  background: #2E1065; color: #DDD6FE; /* violet-950 / violet-200 */
+  border-top: 1px solid rgba(221,214,254,.25);
+}
+
+/* ── CANTILEVER CHECKBOXES в Setup ───────────────────────────────── */
+.cant-checks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.cant-check-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--ink2); cursor: pointer;
+}
+.cant-check-label input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; accent-color: #4C1D95; }
+.cant-badge {
+  display: inline-block; padding: 1px 6px;
+  background: #4C1D95; color: #DDD6FE;
+  font-size: 11px; font-weight: 700; border-radius: 2px;
+}
+.seg-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.seg-chevron {
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+  width: 16px;
+  text-align: center;
+  transition: transform .15s;
+}
+.seg-header .type-eyebrow {
+  font-size: 10px; font-weight: 700; letter-spacing: .2em;
+  text-transform: uppercase; opacity: .7;
+}
+.seg-header h3 { font-family: var(--font-mono); font-size: 18px; font-weight: 700; line-height: 1.1; }
+.seg-header .seg-pct {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: .85;
+  margin-top: 3px;
+}
+.seg-title { min-width: 0; }
+.seg-header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; margin-left: 10px; }
+.check-all-btn {
+  border: 2px solid currentColor;
+  background: transparent;
+  color: inherit;
+  padding: 5px 10px;
+  font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  white-space: nowrap;
+  transition: opacity .1s;
+}
+.check-all-btn:active { opacity: .6; }
+
+/* Сумарна лента со проектни вредности — веднаш под насловот на сегментот.
+   Sticky: остана залепена под главната навигација додека се скролаат
+   контролните точки на ТЕКОВНИОТ сегмент, па наредниот сегмент ја презема. */
+.seg-spec-strip {
+  position: sticky;
+  top: calc(var(--header-h) + var(--site-sticky-h));
+  z-index: 20;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: .01em;
+  padding: 9px 14px;
+  word-break: break-word;
+}
+.seg-spec-strip.support {
+  background: #050505;
+  color: var(--amber);
+  border-top: 1px solid rgba(251, 191, 36, .3);
+}
+.seg-spec-strip.span {
+  background: var(--ink);
+  color: var(--white);
+  border-top: 1px solid rgba(255, 255, 255, .18);
+}
+.seg-spec-strip .spec-label { opacity: .6; font-weight: 700; }
+.seg-spec-strip .spec-value { font-weight: 800; }
+.seg-spec-strip .spec-sep   { opacity: .35; margin: 0 1px; }
+.seg-spec-strip.empty {
+  font-style: italic;
+  font-weight: 500;
+  opacity: .65;
+  letter-spacing: .02em;
+}
+@media (min-width: 480px) {
+  .seg-spec-strip { font-size: 15px; }
+}
+
+/* ── DEFECT-ONLY EMPTY STATE ─────────────────────────────────────── */
+.empty-state {
+  padding: 40px 18px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  border: 2px dashed var(--line);
+  background: var(--white);
+  margin: 14px 0;
+}
+
+/* ── VOICE NOTE (mic) ────────────────────────────────────────────── */
+.mic-btn.recording {
+  background: var(--red);
+  color: var(--white);
+  border-color: var(--red);
+}
+.mic-status {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-weight: 700;
+}
+.mic-status .rec-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor;
+  animation: rec-pulse 1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mic-status .rec-dot { animation: none; }
+}
+@keyframes rec-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .25; }
+}
+
+/* ── CHECK ROW ───────────────────────────────────────────────────── */
+.check-row {
+  border-top: 2px solid var(--line);
+  padding: 12px 14px;
+  transition: background .15s;
+}
+.check-row.status-ok  { background: #ECFDF5; }
+.check-row.status-bad { background: #FEF2F2; }
+.check-row-top { display: flex; align-items: flex-start; gap: 12px; }
+.check-row-text { flex: 1; min-width: 0; }
+.check-row-text .check-label { font-size: 15px; font-weight: 500; line-height: 1.35; }
+.design-pill {
+  display: inline-block; margin-top: 5px;
+  background: var(--ink); color: var(--amber);
+  font-family: var(--font-mono); font-size: 11px;
+  padding: 2px 8px;
+}
+.fixed-pill {
+  display: inline-block; margin-top: 5px;
+  background: var(--green); color: var(--white);
+  font-size: 11px; padding: 2px 8px;
+}
+/* STATUS TOGGLE */
+.status-toggle { display: flex; gap: 4px; flex-shrink: 0; }
+.st-btn {
+  width: 44px; height: 44px;
+  border: 2px solid var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; transition: background .1s, color .1s;
+  background: var(--white); color: var(--muted);
+}
+.st-btn.active-none  { background: var(--ink);   color: var(--white); }
+.st-btn.active-ok    { background: var(--green);  color: var(--white); }
+.st-btn.active-bad   { background: var(--red);    color: var(--white); }
+
+/* CHECK ROW ACTIONS */
+.check-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.check-action-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border: 2px solid var(--line);
+  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink2); background: var(--white);
+  cursor: pointer; transition: border-color .1s;
+}
+.check-action-btn:hover { border-color: var(--ink); }
+.check-action-btn .dot {
+  width: 6px; height: 6px; background: var(--amber);
+  display: inline-block; flex-shrink: 0;
+}
+/* Note textarea */
+.note-area {
+  margin-top: 10px;
+  width: 100%; border: 2px solid var(--ink);
+  padding: 8px 12px; font-size: 15px;
+  resize: vertical; min-height: 72px; outline: none;
+  transition: background .1s;
+}
+.note-area:focus { background: #FFFBEB; }
+/* Photo strip */
+.photo-strip { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.photo-thumb { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; border: 2px solid var(--ink); }
+.photo-del {
+  position: absolute; top: -6px; right: -6px;
+  width: 20px; height: 20px;
+  background: var(--ink); color: var(--white);
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+.photo-loading {
+  width: 100%; height: 100%;
+  border: 2px dashed var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: var(--muted);
+}
+/* backup buttons */
+.backup-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  margin-bottom: 16px; padding-bottom: 16px; border-bottom: 2px solid var(--line);
+}
+.records-io {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  border-top: 1px solid var(--line);
+}
+.records-io-hint { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+
+/* ── RECORDS LIST (Записници) ────────────────────────────────────── */
+.record-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px; border-top: 2px solid var(--line);
+  flex-wrap: wrap;
+}
+.record-row:first-child { border-top: none; }
+.record-row.active { background: #FFFBEB; box-shadow: inset 6px 0 0 var(--amber); }
+.record-info { min-width: 0; flex: 1 1 200px; }
+.record-title { font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.record-meta { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.record-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.record-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+  background: var(--ink); color: var(--amber); padding: 4px 8px;
+}
+
+/* ── SETUP: BEAM ENTRY ───────────────────────────────────────────── */
+.beam-design-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  border-top: 2px solid var(--ink);
+  cursor: pointer;
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .15em;
+  background: var(--bg);
+}
+.beam-design-body { padding: 14px; display: none; }
+.beam-design-body.open { display: block; }
+.design-quick-actions { display: flex; gap: 8px; margin-bottom: 14px; }
+.design-quick-actions .btn { flex: 1; justify-content: center; }
+
+.seg-design-block { padding: 0; border-top: 2px solid var(--line); }
+.seg-design-block:first-child { border-top: none; }
+.seg-design-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 0;
+  cursor: pointer;
+  user-select: none;
+}
+.seg-design-header:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
+.seg-design-chevron {
+  font-size: 14px; line-height: 1; flex-shrink: 0; width: 14px; text-align: center;
+  color: var(--muted);
+}
+.seg-type-badge {
+  display: inline-block; padding: 2px 8px;
+  font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  flex-shrink: 0;
+}
+.seg-type-badge.support    { background: var(--ink); color: var(--white); }
+.seg-type-badge.span       { background: var(--amber); color: var(--ink); }
+.seg-type-badge.cantilever { background: #4C1D95; color: #DDD6FE; }
+.seg-design-name { font-family: var(--font-mono); font-weight: 700; flex-shrink: 0; }
+.seg-design-summary {
+  font-size: 12px; color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
+.seg-design-fields { padding-bottom: 14px; }
+.design-copy-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* ── DESIGN INPUT GRID (Внес: проектни вредности) ────────────────── */
+.design-grid { display: grid; gap: 12px; }
+.design-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.design-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 560px) {
+  .design-grid.cols-3,
+  .design-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── SEGMENTED CONTROL (module switch) ───────────────────────────── */
+.seg-control {
+  display: flex; border: 2px solid var(--ink); overflow: hidden; margin-bottom: 10px;
+}
+.seg-control button {
+  flex: 1; padding: 9px 4px;
+  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted);
+  border-right: 2px solid var(--ink);
+  transition: background .1s, color .1s;
+}
+.seg-control button:last-child { border-right: none; }
+.seg-control button.active { background: var(--ink); color: var(--amber); }
+
+/* ── COLUMN / SLAB ELEMENT CARDS (Setup) ────────────────────────── */
+.elem-card { background: var(--white); border: 2px solid var(--ink); margin-bottom: 12px; }
+.elem-card-header {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  padding: 10px 14px; background: var(--ink); color: var(--white);
+}
+.elem-card-header.slab-hdr { background: #78350F; }
+.elem-card-header h3 { font-family: var(--font-mono); font-size: 15px; font-weight: 700; }
+.elem-card-meta { font-family: var(--font-mono); font-size: 11px; color: var(--amber); margin-top: 2px; }
+.elem-design-body { padding: 14px; display: none; }
+.elem-design-body.open { display: block; }
+
+
+/* ── БРЗ ПРЕГЛЕД (греди) ─────────────────────────────────────────── */
+#quick-bar { margin-top: 8px; }
+.q-tools { display: flex; gap: 6px; margin-top: 8px; }
+.q-tools input { flex: 1; min-width: 0; border: 2px solid var(--ink); padding: 6px 10px; font-size: 15px; outline: none; }
+.q-tools button { border: 2px solid var(--line); background: var(--white); padding: 0 7px; min-height: 40px; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.q-tools button.active { background: var(--ink); color: var(--amber); border-color: var(--ink); }
+.q-card { background: var(--white); border: 2px solid var(--ink); border-left-width: 8px; margin-bottom: 10px; scroll-margin-top: calc(var(--header-h) + var(--site-sticky-h) + 8px); }
+.q-card.ok { border-left-color: var(--green); }
+.q-card.bad { border-left-color: var(--red); }
+.q-card.part { border-left-color: var(--amber); }
+.q-head { display: flex; align-items: stretch; }
+.q-open { flex: 1; min-width: 0; text-align: left; padding: 10px 12px; background: none; }
+.q-name { font-size: 16px; font-weight: 700; }
+.q-dim, .q-sum { font-family: var(--font-mono); font-size: 12px; color: var(--ink2); font-weight: 400; }
+.q-sum { margin-top: 3px; }
+.q-state { font-size: 12px; margin-top: 3px; color: var(--muted); }
+.q-all { flex-shrink: 0; width: 92px; font-size: 12px; font-weight: 700; line-height: 1.25; background: var(--green); color: var(--white); padding: 6px; }
+.q-all.done { background: #ECFDF5; color: var(--green); }
+.q-row { border-top: 2px solid var(--line); padding: 10px 12px; }
+.q-row.ok { background: #ECFDF5; }
+.q-row.bad { background: #FEF2F2; }
+.q-row-top { display: flex; gap: 10px; align-items: flex-start; }
+.q-row-text { flex: 1; min-width: 0; }
+.q-row-title { font-size: 15px; font-weight: 700; }
+.q-val { font-family: var(--font-mono); font-size: 13px; margin-top: 3px; overflow-wrap: anywhere; }
+.q-val span { color: var(--muted); }
+.q-warn { font-size: 13px; margin-top: 4px; background: #FEF3C7; color: var(--amber-dk); padding: 4px 8px; }
+.q-find { border: 2px solid var(--red); background: var(--white); padding: 8px 10px; margin-top: 8px; font-size: 14px; }
+.q-find.accepted { border-color: var(--green); }
+.q-diff { font-family: var(--font-mono); font-size: 13px; margin-top: 3px; font-weight: 700; }
+.q-diff.less { color: var(--red); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.q-form { border: 2px solid var(--ink); background: var(--white); margin-top: 10px; padding: 10px; }
+.q-form-lbl { font-size: 12px; font-weight: 700; margin: 10px 0 5px; }
+.q-form-lbl:first-child { margin-top: 0; }
+.q-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.q-chips button { border: 2px solid var(--line); background: var(--white); min-height: 40px; padding: 0 10px; font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+.q-chips button.has { border-color: var(--red); color: var(--red); }
+.q-chips button.active { background: var(--ink); color: var(--amber); border-color: var(--ink); }
+.q-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; font-family: var(--font-mono); font-size: 16px; font-weight: 700; }
+.q-bar small { flex: 1 1 100%; font-family: var(--font-sans); font-size: 12px; font-weight: 400; color: var(--muted); }
+.q-bar button { width: 38px; height: 44px; border: 2px solid var(--ink); background: var(--white); font-size: 20px; font-weight: 700; }
+.q-bar input, .q-bar select { height: 44px; border: 2px solid var(--ink); background: var(--white); font: inherit; text-align: center; border-radius: 0; }
+.q-bar input { width: 48px; }
+.q-bar select { width: 72px; font-size: 15px; }
+
+/* ── REPORT ──────────────────────────────────────────────────────── */
+#report-wrap { max-width: 210mm; margin: 0 auto; }
+.report-doc {
+  background: var(--white);
+  border: 2px solid var(--ink);
+  padding: 24px 28px;
+}
+.report-hdr {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  border-bottom: 4px solid var(--ink); padding-bottom: 12px; margin-bottom: 16px;
+}
+.report-hdr h1 { font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: -.01em; }
+.report-hdr .rdate { font-family: var(--font-mono); font-size: 13px; }
+.report-meta-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
+.report-meta-table td { padding: 3px 0; vertical-align: top; }
+.report-meta-table td:first-child {
+  width: 160px; font-size: 10px; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+  padding-right: 12px;
+}
+.report-section-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .2em;
+  border-bottom: 2px solid var(--ink); padding-bottom: 4px; margin: 20px 0 10px;
+}
+.findings-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.findings-table th, .findings-table td {
+  border: 1px solid #A1A1AA;
+  padding: 5px 7px; text-align: left; vertical-align: top;
+}
+.findings-table th {
+  background: #F4F4F5; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em;
+}
+.findings-table tr.defect-row { background: #FEF2F2; }
+.report-verdict { font-size: 13px; margin-top: 12px; }
+.report-verdict strong { font-weight: 700; }
+.photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.photo-grid figure { break-inside: avoid; }
+.photo-grid figcaption { font-family: var(--font-mono); font-size: 10px; margin-top: 4px; color: var(--muted); }
+.sign-row { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 48px; font-size: 12px; }
+.sign-line { height: 36px; border-bottom: 1px solid var(--ink); }
+.sign-lbl { margin-top: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); }
+
+/* ── TOAST ───────────────────────────────────────────────────────── */
+#toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: var(--amber);
+  font-size: 12px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+  padding: 10px 20px; z-index: 200; pointer-events: none;
+  opacity: 0; transition: opacity .2s;
+}
+#toast.show { opacity: 1; }
+#toast.has-action { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+#toast.has-action.show { pointer-events: auto; }
+#toast button {
+  color: var(--white); font: inherit; letter-spacing: inherit; text-transform: inherit;
+  border-bottom: 2px solid var(--amber); padding: 2px 0;
+}
+
+#update-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 210;
+  display: none; align-items: center; justify-content: center; gap: 12px;
+  background: var(--amber); color: var(--ink);
+  font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  padding: 8px 14px; border-bottom: 2px solid var(--ink);
+}
+#update-bar.show { display: flex; }
+#update-bar .btn { background: var(--ink); color: var(--amber); border-color: var(--ink); }
+
+/* ── PRINT ───────────────────────────────────────────────────────── */
+@media print {
+  #header, #nav, #toast, .no-print { display: none !important; }
+  body { background: #fff; }
+  .screen { display: block !important; padding: 0; }
+  #screen-setup, #screen-site { display: none !important; }
+  #screen-report { display: block !important; }
+  @page { size: A4; margin: 14mm; }
+  .report-doc { border: none; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 1ms !important; } }
+</style>
+
+<!-- Google Fonts: Inter + JetBrains Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+</head>
+<body>
+<div id="app">
+
+  <!-- ── HEADER ──────────────────────────────────────────────────── -->
+  <header id="header" class="no-print">
+    <div>
+      <p class="brand-sub">Statera · градежен надзор · <span id="app-version"></span></p>
+      <h1>Контрола на арматура</h1>
+    </div>
+    <div style="text-align:right">
+      <div class="pct" id="hdr-pct">0%</div>
+      <div class="save-lbl" id="hdr-save">снимено</div>
+    </div>
+  </header>
+
+  <!-- ── MAIN ────────────────────────────────────────────────────── -->
+  <main id="main">
+
+    <!-- ══ SETUP SCREEN ══════════════════════════════════════════ -->
+    <section id="screen-setup" class="screen">
+
+      <!-- Записници -->
+      <div class="card">
+        <div class="card-header">
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            Записници
+          </h2>
+          <button class="btn btn-sm" style="background:var(--amber);color:var(--ink);border-color:var(--amber)" onclick="startNewRecord()">+ Нов</button>
+        </div>
+        <div id="records-list"></div>
+        <div class="card-body records-io">
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('import-file-input').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Вчитај JSON
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="exportBackup()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Сними JSON
+          </button>
+          <span class="records-io-hint">Вчитај го додава фајлот како нов записник. Сними го зачувува отворениот записник со фотографиите.</span>
+        </div>
+      </div>
+
+      <!-- Objekt -->
+      <div class="card">
+        <div class="card-header">
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><rect x="2" y="3" width="20" height="18" rx="1"/><path d="M8 3v18M16 3v18"/></svg>
+            Објект
+          </h2>
+        </div>
+        <div class="card-body">
+          <div class="field-group cols-2">
+            <div class="field">
+              <label class="label" for="inp-name">Проект / Објект</label>
+              <input id="inp-name" type="text" placeholder="Станбена зграда — Ламела 1" oninput="patchProject('name', this.value)" />
+            </div>
+            <div class="field">
+              <label class="label" for="inp-floor">Позиција / Етажа</label>
+              <input id="inp-floor" type="text" placeholder="Позиција 100 — Плоча над приземје" oninput="patchProject('floor', this.value)" />
+            </div>
+            <div class="field">
+              <label class="label" for="inp-supervisor">Надзорен инженер</label>
+              <input id="inp-supervisor" type="text" placeholder="Име и презиме, лиценца" oninput="patchProject('supervisor', this.value)" />
+            </div>
+            <div class="field">
+              <label class="label" for="inp-contractor">Изведувач</label>
+              <input id="inp-contractor" type="text" placeholder="Фирма и одговорно лице" oninput="patchProject('contractor', this.value)" />
+            </div>
+            <div class="field">
+              <label class="label" for="inp-date">Датум на преглед</label>
+              <input id="inp-date" type="date" class="mono" oninput="patchProject('date', this.value)" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Module switch -->
+      <div class="seg-control" id="setup-module-ctrl">
+        <button onclick="setSetupModule('beam')"   id="setup-mod-beam"   class="active">🔹 Греди</button>
+        <button onclick="setSetupModule('column')" id="setup-mod-column">🔸 Столбови</button>
+        <button onclick="setSetupModule('slab')"   id="setup-mod-slab">▪ Плочи</button>
+      </div>
+
+      <!-- BEAM panel -->
+      <div id="setup-panel-beam">
+        <div class="card">
+          <div class="card-header">
+            <h2>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+              Нова греда
+            </h2>
+          </div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+              Внеси ја главната оска и пресечните оски одвоени со запирка. Потпорите и полињата се редат автоматски.
+            </p>
+            <div class="field-group cols-4" style="margin-bottom:12px">
+              <div class="field">
+                <label class="label" for="nb-name">Оска</label>
+                <input id="nb-name" type="text" class="mono" placeholder="Rx1" />
+              </div>
+              <div class="field">
+                <label class="label" for="nb-b">b (см)</label>
+                <input id="nb-b" type="text" class="mono" placeholder="30" style="max-width:80px" />
+              </div>
+              <div class="field">
+                <label class="label" for="nb-d">d (см)</label>
+                <input id="nb-d" type="text" class="mono" placeholder="50" style="max-width:80px" />
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:12px">
+              <label class="label" for="nb-axes">Пресечни оски (со запирка)</label>
+              <input id="nb-axes" type="text" class="mono" placeholder="RyA, RyB, RyC, RyD" />
+            </div>
+            <div class="cant-checks">
+              <label class="cant-check-label">
+                <input type="checkbox" id="nb-left-cant" />
+                <span>Лева конзола <span class="mono cant-badge">K–RyA</span> (препуст пред прва оска)</span>
+              </label>
+              <label class="cant-check-label">
+                <input type="checkbox" id="nb-right-cant" />
+                <span>Десна конзола <span class="mono cant-badge">RyD–K</span> (препуст по последна оска)</span>
+              </label>
+            </div>
+            <button class="btn btn-ink" onclick="addBeam()" style="margin-top:4px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg>
+              Додади греда
+            </button>
+          </div>
+        </div>
+        <div id="beam-list"></div>
+      </div>
+
+      <!-- COLUMN panel -->
+      <div id="setup-panel-column" style="display:none">
+        <div class="card">
+          <div class="card-header">
+            <h2>🔸 Нов столб</h2>
+          </div>
+          <div class="card-body">
+            <div class="field-group cols-4" style="margin-bottom:12px">
+              <div class="field">
+                <label class="label" for="nc-name">Ознака</label>
+                <input id="nc-name" type="text" class="mono" placeholder="C1" />
+              </div>
+              <div class="field">
+                <label class="label" for="nc-axis">Оски</label>
+                <input id="nc-axis" type="text" class="mono" placeholder="Rx1/RyA" />
+              </div>
+              <div class="field">
+                <label class="label" for="nc-dim">b/d (см)</label>
+                <input id="nc-dim" type="text" class="mono" placeholder="40/40" />
+              </div>
+            </div>
+            <button class="btn btn-ink" onclick="addColumn()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg>
+              Додади столб
+            </button>
+          </div>
+        </div>
+        <div id="column-list"></div>
+      </div>
+
+      <!-- SLAB panel -->
+      <div id="setup-panel-slab" style="display:none">
+        <div class="card">
+          <div class="card-header">
+            <h2>▪ Нова плоча</h2>
+          </div>
+          <div class="card-body">
+            <div class="field-group cols-4" style="margin-bottom:12px">
+              <div class="field">
+                <label class="label" for="ns-name">Ознака</label>
+                <input id="ns-name" type="text" class="mono" placeholder="П101" />
+              </div>
+              <div class="field">
+                <label class="label" for="ns-span">Опфат на оски</label>
+                <input id="ns-span" type="text" class="mono" placeholder="Rx1-Rx2/RyA-RyB" />
+              </div>
+              <div class="field">
+                <label class="label" for="ns-d">d (см)</label>
+                <input id="ns-d" type="text" class="mono" placeholder="20" style="max-width:80px" />
+              </div>
+            </div>
+            <button class="btn btn-ink" onclick="addSlab()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg>
+              Додади плоча
+            </button>
+          </div>
+        </div>
+        <div id="slab-list"></div>
+      </div>
+
+    </section>
+
+    <!-- ══ SITE SCREEN ════════════════════════════════════════════ -->
+    <section id="screen-site" class="screen active">
+
+      <div id="site-sticky">
+        <div class="seg-control" id="site-module-ctrl">
+          <button onclick="setActiveModule('beam')"   id="site-mod-beam"   class="active">🔹 Греди</button>
+          <button onclick="setActiveModule('column')" id="site-mod-column">🔸 Столбови</button>
+          <button onclick="setActiveModule('slab')"   id="site-mod-slab">▪ Плочи</button>
+        </div>
+        <div id="quick-bar"></div>
+        <div class="site-toolbar" id="site-toolbar">
+          <select id="beam-select" onchange="selectBeam(this.value)"></select>
+          <button id="defect-filter-btn" class="filter-toggle-btn" onclick="toggleDefectFilter()" aria-pressed="false" title="Прикажи само дефекти" aria-label="Прикажи само дефекти">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span id="defect-filter-label">Дефекти</span><span id="defect-filter-count"></span>
+          </button>
+          <button class="icon-toggle-btn" onclick="expandAllSegs()" title="Отвори ги сите сегменти" aria-label="Отвори ги сите сегменти">▾</button>
+          <button class="icon-toggle-btn" onclick="collapseAllSegs()" title="Собери ги сите сегменти без дефекти" aria-label="Собери ги сите сегменти без дефекти">▸</button>
+        </div>
+        <div class="progress-wrap" id="beam-progress"></div>
+        <div id="axis-strip-wrap"><div id="axis-strip"></div></div>
+      </div>
+
+      <div id="seg-list" style="padding:14px 14px 0;"></div>
+      <div id="elem-list-wrap"></div>
+
+    </section>
+
+    <!-- ══ REPORT SCREEN ══════════════════════════════════════════ -->
+    <section id="screen-report" class="screen">
+      <div class="no-print backup-bar">
+        <button class="btn btn-ink" onclick="window.print()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Печати записник
+        </button>
+        <span style="font-size:12px;color:var(--muted);">Во дијалогот за печатење избери „Save as PDF" за А4 документ.</span>
+      </div>
+      <div class="no-print backup-bar">
+        <button class="btn btn-outline" onclick="exportBackup()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export JSON Backup
+        </button>
+        <button class="btn btn-outline" onclick="document.getElementById('import-file-input').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Import JSON Backup
+        </button>
+        <input type="file" id="import-file-input" accept="application/json,.json" style="display:none" onchange="importBackup(this)" />
+        <span style="font-size:12px;color:var(--muted);">Export го зачувува тековниот записник со фотографиите — чувај го надвор од уредот. Import го додава како нов записник.</span>
+      </div>
+      <div class="no-print backup-bar">
+        <button class="btn btn-outline" onclick="startNewRecord()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          Нов записник
+        </button>
+        <span style="font-size:12px;color:var(--muted);">Започнува нов празен записник (објектот, надзорот и изведувачот се пренесуваат). Тековниот останува зачуван — сите записници се во „Внес".</span>
+      </div>
+      <div id="report-wrap">Вчитувам…</div>
+    </section>
+
+  </main><!-- /main -->
+
+  <!-- ── BOTTOM NAV ───────────────────────────────────────────── -->
+  <nav id="nav" class="no-print">
+    <button onclick="setTab('setup')" id="tab-setup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Внес
+    </button>
+    <button onclick="setTab('site')" id="tab-site" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Терен
+    </button>
+    <button onclick="setTab('report')" id="tab-report">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Записник
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<div id="toast"></div>
+<div id="update-bar" class="no-print" role="status">
+  Достапна е нова верзија
+  <button class="btn btn-sm" onclick="flushSave(); location.reload()">Освежи</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* Верзија на апликацијата — при објава зголеми ја заедно со CACHE_VERSION во sw.js. */
+const APP_VERSION = '4Б';
+
+/* ────────────────────────────────────────────────────────────────
+   CHECK DEFINITIONS
+────────────────────────────────────────────────────────────────── */
+
+const SUPPORT_CHECKS = [
+  { key:'s_top',      label:'Горна потпорна арматура — профил и парчиња',  designKey:'topRebar'  },
+  { key:'s_riders',   label:'Јавачи — позиција и должина на краците',       designKey:'riders'    },
+  { key:'s_anchor',   label:'Закотвување во потпората / столбот',           designKey:null        },
+  { key:'s_stirrups', label:'Густење на узенгии во јазолот',                designKey:'stirrups'  },
+  { key:'s_spacing',  label:'Светло растојание меѓу шипките',              designKey:null        },
+];
+
+const SPAN_CHECKS = [
+  { key:'f_bottom',   label:'Долна главна арматура — профил и парчиња',    designKey:'bottomRebar' },
+  { key:'f_lap',      label:'Преклопи на долната арматура',                designKey:null          },
+  { key:'f_top',      label:'Горна монтажна арматура',                     designKey:'topAssembly' },
+  { key:'f_stirrups', label:'Чекор на узенгии',                            designKey:'stirrups'    },
+  { key:'f_spacers',  label:'Дистанцери и заштитен слој',                  designKey:'cover'       },
+  { key:'f_clean',    label:'Чиста оплата, поставени инсталации',          designKey:null          },
+];
+
+const SUPPORT_DESIGN_FIELDS = [
+  { key:'topRebar',  label:'Горна арматура',     short:'АРМ',     ph:'5Ф20',          kind:'rebar'   },
+  { key:'riders',    label:'Јавачи',             short:'ЈАВАЧИ',  ph:'3Ф16, L=2.40м', kind:'rebar'   },
+  { key:'stirrups',  label:'Узенгии (густење)',  short:'УЗЕНГИИ', ph:'Ф8/10 см',      kind:'stirrup' },
+];
+const SPAN_DESIGN_FIELDS = [
+  { key:'bottomRebar',  label:'Долна арматура',   short:'ДОЛНА',     ph:'4Ф22',     kind:'rebar'   },
+  { key:'topAssembly',  label:'Горна монтажна',   short:'МОНТАЖНА',  ph:'2Ф12',     kind:'rebar'   },
+  { key:'stirrups',     label:'Узенгии',          short:'УЗЕНГИИ',   ph:'Ф8/15 см', kind:'stirrup' },
+  { key:'cover',        label:'Заштитен слој',    short:'ЗАШТИТА',   ph:'2.5 см',   kind:'measure' },
+];
+
+/* ── СТОЛБОВИ (columns) ──────────────────────────────────────────── */
+const COLUMN_CHECKS = [
+  { key:'c_vert',      label:'Вертикална арматура — број, профил и позиција',              designKey:'vertical'         },
+  { key:'c_lap',       label:'Должина и врзување на преклопот (l₀)',                        designKey:'lapLength'        },
+  { key:'c_confined',  label:'Густење на узенгии во долна и горна зона',                    designKey:'stirrupsConfined' },
+  { key:'c_mid',       label:'Чекор на узенгии во средна зона',                             designKey:'stirrupsMid'      },
+  { key:'c_inner',     label:'Внатрешни узенгии / дијагонални врски',                       designKey:null               },
+  { key:'c_cover',     label:'Дистанцери и заштитен слој',                                  designKey:null               },
+];
+const COLUMN_DESIGN_FIELDS = [
+  { key:'vertical',         label:'Верт. арматура',      short:'ВЕРТ',     ph:'8Ф20',      kind:'rebar'   },
+  { key:'stirrupsConfined', label:'Узенгии — густење',   short:'УЗ.ГУСТ',  ph:'Ф8/7.5 см', kind:'stirrup' },
+  { key:'stirrupsMid',      label:'Узенгии — средина',   short:'УЗ.СРЕД',  ph:'Ф8/15 см',  kind:'stirrup' },
+  { key:'lapLength',        label:'Должина на преклоп',  short:'ПРЕКЛОП',  ph:'90 см',     kind:'measure' },
+];
+
+/* ── ПЛОЧИ (slabs) ───────────────────────────────────────────────── */
+const SLAB_CHECKS = [
+  { key:'sl_bottom',   label:'Долна арматура (X и Y) — чекор и профил',                     designKeys:['bottomX','bottomY'] },
+  { key:'sl_top',      label:'Горна потпорна арматура (јавачи) — распоред и закотвување',   designKeys:['topX','topY']       },
+  { key:'sl_chairs',   label:'Јавачи/столчиња за одржување висина на горна зона',           designKey:null                    },
+  { key:'sl_openings', label:'Арматура околу отвори за инсталации',                         designKey:null                    },
+  { key:'sl_edges',    label:'Узенгии / затворање на слободни рабови',                      designKey:null                    },
+  { key:'sl_clean',    label:'Чиста оплата и дистанцери',                                   designKey:null                    },
+];
+const SLAB_DESIGN_FIELDS = [
+  { key:'bottomX', label:'Долна арм. X', short:'ДОЛНА X', ph:'Ф8/12.5 или Q335', kind:'slab'    },
+  { key:'bottomY', label:'Долна арм. Y', short:'ДОЛНА Y', ph:'Ф8/12.5 или Q335', kind:'slab'    },
+  { key:'topX',    label:'Горна арм. X', short:'ГОРНА X', ph:'Ф10/15; Ф8/20', kind:'slab'    },
+  { key:'topY',    label:'Горна арм. Y', short:'ГОРНА Y', ph:'Ф10/15; Ф8/20', kind:'slab'    },
+];
+
+/* ── КОНЗОЛИ / ПРЕПУСТИ (cantilever) ────────────────────────────── */
+const CANTILEVER_CHECKS = [
+  { key:'ct_top',      label:'Горна главна арматура — профил, парчиња и позиција',                              designKey:'topRebar'       },
+  { key:'ct_anchor',   label:'Закотвување на горна арматура наназад во полето (L ≥ 1.5 · Lₖ)',                 designKey:null             },
+  { key:'ct_bottom',   label:'Долна конструктивна арматура',                                                    designKey:'bottomAssembly' },
+  { key:'ct_stirrups', label:'Чекор на узенгии',                                                                designKey:'stirrups'       },
+  { key:'ct_end',      label:'Челно затворање на слободниот раб (U-профил / затворање на кошот)',               designKey:null             },
+  { key:'ct_cover',    label:'Дистанцери и заштитен слој',                                                      designKey:'cover'          },
+];
+const CANTILEVER_DESIGN_FIELDS = [
+  { key:'topRebar',       label:'Горна арматура',    short:'ГОРНА',    ph:'4Ф16',     kind:'rebar'   },
+  { key:'bottomAssembly', label:'Долна конструктивна', short:'ДОЛНА',  ph:'2Ф12',     kind:'rebar'   },
+  { key:'stirrups',       label:'Узенгии',           short:'УЗЕНГИИ',  ph:'Ф8/12 см', kind:'stirrup' },
+  { key:'cover',          label:'Заштитен слој',     short:'ЗАШТИТА',  ph:'2.5 см',   kind:'measure' },
+];
+
+function checksFor(type) {
+  if (type === 'support')    return SUPPORT_CHECKS;
+  if (type === 'span')       return SPAN_CHECKS;
+  if (type === 'column')     return COLUMN_CHECKS;
+  if (type === 'slab')       return SLAB_CHECKS;
+  if (type === 'cantilever') return CANTILEVER_CHECKS;
+  return [];
+}
+function designFieldsFor(type) {
+  if (type === 'support')    return SUPPORT_DESIGN_FIELDS;
+  if (type === 'span')       return SPAN_DESIGN_FIELDS;
+  if (type === 'column')     return COLUMN_DESIGN_FIELDS;
+  if (type === 'slab')       return SLAB_DESIGN_FIELDS;
+  if (type === 'cantilever') return CANTILEVER_DESIGN_FIELDS;
+  return [];
+}
+
+/* Стилска мапа: cantilever → посебна виолетова боја (CSS класа 'cantilever') */
+function headerStyleClass(type) {
+  if (type === 'support' || type === 'column') return 'support';
+  if (type === 'cantilever') return 'cantilever';
+  return 'span';
+}
+function typeEyebrowLabel(type) {
+  if (type === 'support')    return 'Јазол';
+  if (type === 'span')       return 'Распон';
+  if (type === 'column')     return 'Столб';
+  if (type === 'slab')       return 'Плоча';
+  if (type === 'cantilever') return 'Препуст / Конзола';
+  return '';
+}
+
+/* Прикажува ги проектните вредности поврзани со една контролна точка —
+   поддржува и единечен designKey и низа designKeys (пр. долна арм. X и Y). */
+function checkDesignDisplay(seg, def) {
+  const keys = def.designKeys || (def.designKey ? [def.designKey] : []);
+  const vals = keys.map(k => (seg.design[k] || '').trim()).filter(Boolean);
+  return vals.join(' / ');
+}
+
+/* ────────────────────────────────────────────────────────────────
+   SMART AUTO-FORMAT — корисникот пишува слободно со тастатура
+   (пр. "5 18", "5.18", "5-18"), а на blur/change автоматски се
+   форматира во стандарден стринг ("5Ф18"). Ако веќе содржи "Ф" или
+   друг текст, се остава непроменето — не сакаме да прегазиме
+   веќе внесени сложени вредности (пр. "3Ф16, L=2.40м").
+────────────────────────────────────────────────────────────────── */
+
+function autoFormatDesignValue(kind, raw) {
+  const val = (raw || '').trim();
+  if (!val) return val;
+
+  if (kind === 'rebar') {
+    if (val.includes('Ф')) return val;
+    const m = /^(\d+)\s*[.\-\s]\s*(\d+)$/.exec(val);
+    return m ? `${m[1]}Ф${m[2]}` : val;
+  }
+
+  if (kind === 'stirrup') {
+    if (val.includes('Ф')) return val;
+    // препознава дијаметар (цел број) и чекор (цел или децимален број со точка/запирка)
+    // примери: "8 7.5", "8/7.5", "8-7,5", "8 10", "10/12.5"
+    const m = /^(\d+)\s*[\s\/\-_]\s*(\d+(?:[.,]\d+)?)$/.exec(val);
+    if (m) {
+      const spacing = m[2].replace(',', '.');
+      return `Ф${m[1]}/${spacing} см`;
+    }
+    return val;
+  }
+
+  if (kind === 'slab') return autoFormatSlab(val);
+
+  if (kind === 'measure') {
+    if (/см/i.test(val)) return val;
+    const m = /^(\d+(?:[.,]\d+)?)$/.exec(val);
+    return m ? `${m[1].replace(',', '.')} см` : val;
+  }
+
+  return val;
+}
+
+function applyDesignAutoFormat(inputEl, ctxId, segId, key, kind) {
+  const raw = inputEl.value;
+  const formatted = autoFormatDesignValue(kind, raw);
+  if (formatted !== raw) inputEl.value = formatted;
+  patchDesign(ctxId, segId, key, formatted);
+  updateSetupSegSummary(ctxId, segId);
+  maybeAutoCollapseSetupSeg(ctxId, segId);
+}
+
+function onDesignFieldInput(inputEl, ctxId, segId, key) {
+  patchDesign(ctxId, segId, key, inputEl.value);
+  updateSetupSegSummary(ctxId, segId);
+}
+
+/* ────────────────────────────────────────────────────────────────
+   SETUP SEGMENT ACCORDION — collapse/expand на секој сегмент во
+   панелот „Проектни вредности" во Внес екранот.
+────────────────────────────────────────────────────────────────── */
+
+function isSetupSegComplete(seg) {
+  return designFieldsFor(seg.type).every(f => (seg.design[f.key] || '').trim() !== '');
+}
+
+function buildSetupSegSummary(seg) {
+  const vals = designFieldsFor(seg.type)
+    .map(f => (seg.design[f.key] || '').trim())
+    .filter(Boolean);
+  return vals.length ? vals.join(' · ') : 'нема внесено';
+}
+
+function updateSetupSegSummary(ctxId, segId) {
+  const seg = findSegLike(ctxId, segId); if (!seg) return;
+  const el = document.getElementById(`segsummary-${segId}`);
+  if (el) el.textContent = buildSetupSegSummary(seg);
+}
+
+function maybeAutoCollapseSetupSeg(ctxId, segId) {
+  const seg = findSegLike(ctxId, segId); if (!seg) return;
+  if (isSetupSegComplete(seg) && !setupCollapsedSet.has(segId)) {
+    setTimeout(() => setSetupSegCollapsed(segId, true), 300);
+  }
+}
+
+function setSetupSegCollapsed(segId, collapsed) {
+  if (collapsed) setupCollapsedSet.add(segId);
+  else setupCollapsedSet.delete(segId);
+  const block = document.getElementById('segdesign-' + segId);
+  if (!block) return;
+  const chevron = block.querySelector('.seg-design-chevron');
+  if (chevron) chevron.textContent = collapsed ? '▸' : '▾';
+  const fields = document.getElementById('segfields-' + segId);
+  if (fields) fields.style.display = collapsed ? 'none' : 'block';
+  const summary = document.getElementById('segsummary-' + segId);
+  if (summary) summary.style.display = collapsed ? 'block' : 'none';
+  const header = block.querySelector('.seg-design-header');
+  if (header) header.setAttribute('aria-expanded', String(!collapsed));
+}
+
+function toggleSetupSegCollapse(segId) {
+  setSetupSegCollapsed(segId, !setupCollapsedSet.has(segId));
+}
+
+function expandAllSetupSegs(beamId) {
+  const bm = project.beams.find(b => b.id === beamId); if (!bm) return;
+  bm.segments.forEach(seg => setSetupSegCollapsed(seg.id, false));
+}
+
+function collapseAllSetupSegs(beamId) {
+  const bm = project.beams.find(b => b.id === beamId); if (!bm) return;
+  bm.segments.forEach(seg => setSetupSegCollapsed(seg.id, true));
+}
+
+
+function buildSpecSummary(seg) {
+  const parts = designFieldsFor(seg.type)
+    .map(f => ({ short: f.short, val: (seg.design[f.key] || '').trim() }))
+    .filter(p => p.val); // празни полиња се прескокнуваат, не се прикажуваат празни загради
+  if (!parts.length) return null;
+  return parts
+    .map(p => `<span class="spec-label">${esc(p.short)}:</span> <span class="spec-value">${esc(p.val)}</span>`)
+    .join(' <span class="spec-sep">·</span> ');
+}
+function defaultDesign(type)  {
+  const out = {};
+  designFieldsFor(type).forEach(f => out[f.key] = '');
+  return out;
+}
+
+/* ────────────────────────────────────────────────────────────────
+   UTILITIES
+────────────────────────────────────────────────────────────────── */
+
+const uid = () => Math.random().toString(36).slice(2,9);
+const pad2 = n => String(n).padStart(2, '0');
+// локален датум (не UTC) — инаку меѓу 00:00 и 02:00 би се добил вчерашен датум
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; };
+const nowStamp = () => { const d = new Date(); return `${today()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+
+function buildSegments(axes, leftCantilever = false, rightCantilever = false) {
+  const segs = [];
+  const firstAx = axes[0];
+  const lastAx  = axes[axes.length - 1];
+
+  if (leftCantilever) {
+    segs.push({
+      id: uid(), type: 'cantilever',
+      label: `Конзола K–${firstAx}`, short: `K–${firstAx}`,
+      design: defaultDesign('cantilever'), checks: {},
+    });
+  }
+
+  axes.forEach((ax, i) => {
+    segs.push({ id:uid(), type:'support', label:`Потпора ${ax}`, short:ax, design:defaultDesign('support'), checks:{} });
+    if (i < axes.length - 1)
+      segs.push({ id:uid(), type:'span', label:`Поле ${ax}–${axes[i+1]}`, short:`${ax}–${axes[i+1]}`, design:defaultDesign('span'), checks:{} });
+  });
+
+  if (rightCantilever) {
+    segs.push({
+      id: uid(), type: 'cantilever',
+      label: `Конзола ${lastAx}–K`, short: `${lastAx}–K`,
+      design: defaultDesign('cantilever'), checks: {},
+    });
+  }
+
+  return segs;
+}
+
+function getCheck(seg, key) {
+  return seg.checks[key] || { status:0, note:'', photos:[] };
+}
+
+function segStats(seg) {
+  const list = checksFor(seg.type);
+  let done=0, defects=0;
+  list.forEach(c => {
+    const st = getCheck(seg,c.key).status;
+    if (st!==0) done++;
+    if (st===2) defects++;
+  });
+  const total = list.length;
+  return { done, total, defects, pct: Math.round(done/total*100) };
+}
+
+function aggregateStats(items) {
+  return items.reduce((acc,s) => {
+    const st = segStats(s);
+    acc.done    += st.done;
+    acc.total   += st.total;
+    acc.defects += st.defects;
+    return acc;
+  }, {done:0, total:0, defects:0});
+}
+
+function beamStats(beam) {
+  return aggregateStats(beam.segments);
+}
+
+function statusMeta(st) {
+  if (st.defects > 0) {
+    return { icon:'🔴', cls:'status-bad', text: st.defects + (st.defects===1?' дефект':' дефекти') };
+  }
+  if (st.total > 0 && st.done === st.total) {
+    return { icon:'🟢', cls:'status-ok', text:'100% ОК' };
+  }
+  if (st.done > 0) {
+    return { icon:'🟡', cls:'status-part', text: Math.round(st.done/st.total*100)+'%' };
+  }
+  return { icon:'⚪', cls:'status-none', text:'непроверено' };
+}
+
+function beamOptionLabel(beam) {
+  const st = beamStats(beam);
+  const meta = statusMeta(st);
+  return `${meta.icon} ${beam.name} · ${st.done}/${st.total} (${meta.text})`;
+}
+
+/* ────────────────────────────────────────────────────────────────
+   SEGMENT COLLAPSE / ACCORDION
+   collapsedSet живее само во меморија (не се снима во project),
+   но директно го менуваме DOM-от при toggle — без целосен re-render —
+   за да остане мазно и брзо на терен.
+────────────────────────────────────────────────────────────────── */
+
+function isSegCollapsed(segId) {
+  return collapsedSet.has(segId);
+}
+
+function setSegCollapsed(segId, collapsed) {
+  if (collapsed) collapsedSet.add(segId);
+  else collapsedSet.delete(segId);
+  const card = document.getElementById('seg-' + segId);
+  if (!card) return; // сегментот моментално не е во DOM (пр. скриен од defect-филтерот)
+  card.classList.toggle('collapsed', collapsed);
+  const chevron = card.querySelector('.seg-chevron');
+  if (chevron) chevron.textContent = collapsed ? '▸' : '▾';
+  const header = card.querySelector('.seg-header');
+  if (header) header.setAttribute('aria-expanded', String(!collapsed));
+}
+
+function toggleSegCollapse(segId) {
+  setSegCollapsed(segId, !isSegCollapsed(segId));
+}
+
+function collapseAllSegs() {
+  const items = currentModuleItems();
+  let withDefects = 0;
+  items.forEach(seg => {
+    if (segStats(seg).defects > 0) { withDefects++; return; }
+    setSegCollapsed(seg.id, true);
+  });
+  toast(withDefects
+    ? `Собрани без дефекти (${withDefects} со дефект${withDefects===1?'':'и'} остана${withDefects===1?'':'а'})`
+    : 'Сите собрани');
+}
+
+function expandAllSegs() {
+  currentModuleItems().forEach(seg => setSegCollapsed(seg.id, false));
+  toast('Сите отворени');
+}
+
+function segColor(seg) {
+  const {done,total,defects} = segStats(seg);
+  if (defects>0)    return 'sc-bad';
+  if (done===total) return 'sc-ok';
+  if (done>0)       return 'sc-part';
+  return 'sc-none';
+}
+
+function totalStats(project) {
+  const all = [
+    ...project.beams.flatMap(b => b.segments),
+    ...project.columns,
+    ...project.slabs,
+  ];
+  return aggregateStats(all);
+}
+
+/* ────────────────────────────────────────────────────────────────
+   INDEXEDDB — photo storage
+   Фотографиите НЕ се чуваат во localStorage (лимит ~5MB). Тука се
+   чуваат како JPEG Blob во IndexedDB (~33% помалку простор од base64);
+   во проектниот JSON (localStorage) се чуваат само нивните id-ови.
+   Постари записи { dataUrl } се читаат и тивко се претвораат во Blob.
+   base64 се користи само во JSON backup-от (export/import).
+────────────────────────────────────────────────────────────────── */
+
+const PHOTO_DB_NAME    = 'armatura-brz-photos';
+const PHOTO_DB_VERSION = 1;
+const PHOTO_STORE      = 'photos';
+let photoDbPromise = null;
+const photoCache = {}; // id -> object URL (blob:) за приказ, во меморија
+
+function blobToDataUrl(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+async function dataUrlToBlob(dataUrl) {
+  return (await fetch(dataUrl)).blob(); // data: URL работи и без мрежа
+}
+
+/* Го поставува Blob-от во кешот за приказ и го враќа неговиот URL. */
+function cachePhotoBlob(id, blob) {
+  if (photoCache[id]) URL.revokeObjectURL(photoCache[id]);
+  photoCache[id] = URL.createObjectURL(blob);
+  return photoCache[id];
+}
+function uncachePhoto(id) {
+  if (photoCache[id]) URL.revokeObjectURL(photoCache[id]);
+  delete photoCache[id];
+}
+
+function openPhotoDb() {
+  if (photoDbPromise) return photoDbPromise;
+  photoDbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(PHOTO_DB_NAME, PHOTO_DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(PHOTO_STORE)) {
+        db.createObjectStore(PHOTO_STORE, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return photoDbPromise;
+}
+
+async function dbPutPhoto(id, blob) {
+  try {
+    const db = await openPhotoDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(PHOTO_STORE, 'readwrite');
+      tx.objectStore(PHOTO_STORE).put({ id, blob });
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (e) {
+    console.error('IndexedDB write failed', e);
+    return false;
+  }
+}
+
+/* Го враќа Blob-от на фотографијата (или null). Стар запис со
+   dataUrl се претвора во Blob и се презапишува. */
+async function dbGetPhotoBlob(id) {
+  try {
+    const db = await openPhotoDb();
+    const rec = await new Promise((resolve, reject) => {
+      const tx = db.transaction(PHOTO_STORE, 'readonly');
+      const req = tx.objectStore(PHOTO_STORE).get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+    if (!rec) return null;
+    if (rec.blob) return rec.blob;
+    if (rec.dataUrl) {
+      const blob = await dataUrlToBlob(rec.dataUrl);
+      dbPutPhoto(id, blob); // миграција во позадина
+      return blob;
+    }
+    return null;
+  } catch (e) {
+    console.error('IndexedDB read failed', e);
+    return null;
+  }
+}
+
+/* URL за приказ (<img src>) — од кешот или од IndexedDB. */
+async function dbGetPhoto(id) {
+  if (photoCache[id]) return photoCache[id];
+  const blob = await dbGetPhotoBlob(id);
+  return blob ? cachePhotoBlob(id, blob) : null;
+}
+
+async function dbDeletePhoto(id) {
+  try {
+    const db = await openPhotoDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(PHOTO_STORE, 'readwrite');
+      tx.objectStore(PHOTO_STORE).delete(id);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (e) {
+    console.error('IndexedDB delete failed', e);
+    return false;
+  }
+}
+
+/* Ги брише од IndexedDB фотографиите на дадени сегменти/столбови/плочи —
+   за да не остануваат „сирачиња" по бришење на елемент или записник. */
+function photoIdsOfItems(items) {
+  const ids = [];
+  items.forEach(item => Object.values(item.checks || {}).forEach(c => (c.photos || []).forEach(id => ids.push(id))));
+  return ids;
+}
+function deletePhotosOf(items) {
+  photoIdsOfItems(items).forEach(id => { uncachePhoto(id); dbDeletePhoto(id); });
+}
+
+async function compressImage(file) {
+  return new Promise((res, rej) => {
+    // object URL наместо base64 — сликата од камерата не се копира во меморија како текст
+    const src = URL.createObjectURL(file);
+    const img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(src); rej(new Error('img')); };
+    img.onload = () => {
+      URL.revokeObjectURL(src);
+      const max = 1280; // доволно за читање на профили/етикети во записникот
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width  = Math.round(img.width  * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/jpeg', 0.7);
+    };
+    img.src = src;
+  });
+}
+
+/* ────────────────────────────────────────────────────────────────
+   МОДУЛИ — Греди / Столбови / Плочи
+   Столбовите и плочите се "рамни" елементи (немаат под-сегменти како
+   гредите) — секој столб/плоча САМИОТ игра улога на "seg" (носи .type,
+   .design, .checks), па целиот постоечки апарат за прикажување и
+   мутирање сегменти (renderSiteCard, patchCheck, patchDesign,
+   collapse-логика итн.) се користи непроменет и за нив.
+────────────────────────────────────────────────────────────────── */
+
+const COL_CTX  = '__columns__';
+const SLAB_CTX = '__slabs__';
+
+function findSegLike(ctxId, itemId) {
+  if (ctxId === COL_CTX)  return project.columns.find(c => c.id === itemId) || null;
+  if (ctxId === SLAB_CTX) return project.slabs.find(s => s.id === itemId)   || null;
+  const bm = project.beams.find(b => b.id === ctxId);
+  if (!bm && ctxId === itemId) return project.slabs.find(s => s.id === itemId) || null; // брз преглед на плоча
+  return bm ? bm.segments.find(s => s.id === itemId) : null;
+}
+
+function currentModuleItems() {
+  if (activeModule === 'beam') {
+    const bm = currentBeam();
+    return bm ? bm.segments : [];
+  }
+  if (activeModule === 'column') return project.columns;
+  if (activeModule === 'slab')   return project.slabs;
+  return [];
+}
+
+function currentModuleCtxId() {
+  if (activeModule === 'beam') { const bm = currentBeam(); return bm ? bm.id : null; }
+  if (activeModule === 'column') return COL_CTX;
+  if (activeModule === 'slab')   return SLAB_CTX;
+  return null;
+}
+
+function buildColumn(name, axis, dim) {
+  return {
+    id: uid(), name, axis, dim,
+    type: 'column', label: `Столб ${name}`, short: name,
+    design: defaultDesign('column'),
+    checks: {},
+  };
+}
+
+function buildSlab(name, span, d) {
+  return {
+    id: uid(), name, span, d,
+    type: 'slab', label: `Плоча ${name}`, short: name,
+    design: defaultDesign('slab'),
+    checks: {},
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────
+   ПРАЗЕН ЗАПИСНИК — при прво отворање нема демо податоци
+────────────────────────────────────────────────────────────────── */
+
+function emptyProject() {
+  return {
+    id: 'r_' + uid(),
+    name: '', floor: '', supervisor: '', contractor: '',
+    date: today(),
+    beams: [], columns: [], slabs: [],
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────
+   STATE
+────────────────────────────────────────────────────────────────── */
+
+let project   = emptyProject();
+let activeTab = 'site';
+let activeModule = 'beam';        // 'beam' | 'column' | 'slab'
+let activeBeamId = null;
+let activeSegId  = null;
+let saveTimer = null;
+let defectOnlyMode = false;       // "Прикажи само дефекти" toggle
+let collapsedSet = new Set();     // id-ва на собрани (collapsed) сегменти — само во меморија, не се снима
+let openBeamDesignSet = new Set(); // id-ва на греди чиј панел „Проектни вредности" е отворен во Внес
+let setupCollapsedSet = new Set(); // id-ва на сегменти собрани во панелот „Проектни вредности"
+let voiceRecognition = null;      // тековна активна SpeechRecognition сесија (само една во исто време)
+let voiceTarget = null;           // { beamId, segId, key } на контролната точка што се диктира
+
+function currentBeam() {
+  return project.beams.find(b => b.id === activeBeamId) || project.beams[0];
+}
+
+/* ────────────────────────────────────────────────────────────────
+   PERSISTENCE (localStorage — works offline)
+   Повеќе записници: секој записник (позиција/етажа) е посебен клуч
+   'armatura-brz:rec:<id>'; 'armatura-brz:records' е индекс за листата, а
+   'armatura-brz:active' е тековно отворениот. Стариот единечен клуч
+   'armatura-brz:v1' автоматски се мигрира при прво вчитување.
+────────────────────────────────────────────────────────────────── */
+
+const LEGACY_KEY = 'armatura-brz:v1';
+const INDEX_KEY  = 'armatura-brz:records';
+const ACTIVE_KEY = 'armatura-brz:active';
+const recKey = id => 'armatura-brz:rec:' + id;
+
+let records = []; // [{ id, name, floor, date, updatedAt }]
+
+function normalizeProject(p) {
+  if (!p || typeof p !== 'object' || !Array.isArray(p.beams)) return null;
+  if (!Array.isArray(p.columns)) p.columns = [];
+  if (!Array.isArray(p.slabs))   p.slabs   = [];
+  if (!p.id) p.id = 'r_' + uid();
+  return p;
+}
+
+function recordMeta(p) {
+  return { id: p.id, name: p.name || '', floor: p.floor || '', date: p.date || '', updatedAt: Date.now() };
+}
+
+function upsertRecordMeta(p) {
+  const meta = recordMeta(p);
+  const i = records.findIndex(r => r.id === p.id);
+  if (i >= 0) records[i] = meta; else records.unshift(meta);
+}
+
+function writeNow() {
+  try {
+    upsertRecordMeta(project);
+    localStorage.setItem(recKey(project.id), JSON.stringify(project));
+    localStorage.setItem(INDEX_KEY, JSON.stringify(records));
+    localStorage.setItem(ACTIVE_KEY, project.id);
+    document.getElementById('hdr-save').textContent = 'снимено ✓';
+  } catch(e) {
+    document.getElementById('hdr-save').textContent = '⚠ не е снимено';
+  }
+  if (activeTab === 'setup') renderRecordsList();
+}
+
+function readRecord(id) {
+  try { return normalizeProject(JSON.parse(localStorage.getItem(recKey(id)))); }
+  catch { return null; }
+}
+
+function save() {
+  clearTimeout(saveTimer);
+  document.getElementById('hdr-save').textContent = 'снимам…';
+  saveTimer = setTimeout(() => { saveTimer = null; writeNow(); }, 600);
+}
+
+/* Ако апликацијата се затвори/скрие пред debounce-от да заврши,
+   веднаш снимаме — инаку последните измени би се изгубиле. */
+function flushSave() {
+  if (!saveTimer) return;
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  writeNow();
+}
+window.addEventListener('pagehide', flushSave);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushSave();
+});
+
+function loadSaved() {
+  records = [];
+  try {
+    const idx = JSON.parse(localStorage.getItem(INDEX_KEY) || 'null');
+    if (Array.isArray(idx)) {
+      records = idx;
+      const activeId = localStorage.getItem(ACTIVE_KEY);
+      const p = readRecord(activeId) || (records[0] && readRecord(records[0].id));
+      if (p) project = p;
+    } else {
+      // миграција од стариот формат со еден проект
+      // (се прифаќа и проект без греди — може да има само столбови/плочи)
+      const legacy = normalizeProject(JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null'));
+      if (legacy) project = legacy;
+    }
+  } catch { /* corrupt data — почни со празен записник */ }
+  normalizeProject(project);
+  activeBeamId = project.beams.length ? project.beams[0].id : null;
+  writeNow(); // осигурува дека индексот и тековниот записник постојат
+}
+
+/* Ресетира привремената UI-состојба при промена на отворениот записник. */
+function resetViewState() {
+  if (voiceRecognition) voiceRecognition.stop();
+  activeBeamId = project.beams.length ? project.beams[0].id : null;
+  activeSegId = null;
+  defectOnlyMode = false;
+  collapsedSet.clear();
+  setupCollapsedSet.clear();
+  openBeamDesignSet.clear();
+  quickOpenId = null; quickForm = null; quickFilter = 'all'; quickSearch = '';
+}
+
+function openRecord(id) {
+  flushSave();
+  const p = readRecord(id);
+  if (!p) { toast('Записникот не може да се вчита'); return; }
+  project = p;
+  resetViewState();
+  writeNow();
+  renderSetup();
+  toast('Отворен: ' + (p.floor || p.name || 'записник'));
+}
+
+/* Нов празен записник за нова позиција/етажа на истиот објект.
+   Тековниот записник останува зачуван во листата. */
+function startNewRecord() {
+  flushSave();
+  project = {
+    id: 'r_' + uid(),
+    name: project.name || '',
+    floor: '',
+    supervisor: project.supervisor || '',
+    contractor: project.contractor || '',
+    date: today(),
+    beams: [], columns: [], slabs: [],
+  };
+  resetViewState();
+  writeNow();
+  renderSetup();
+  setTab('setup');
+  toast('Нов записник — внеси позиција и елементи');
+}
+
+/* Нов записник со иста структура (греди/столбови/плочи + проектни
+   вредности) но без проверки, забелешки и фотографии — за типски етажи. */
+function cloneRecordStructure(id) {
+  flushSave();
+  const src = id === project.id ? project : readRecord(id);
+  if (!src) return;
+  const fresh = items => items.map(it => Object.assign({}, it, {
+    id: uid(), design: Object.assign({}, it.design), checks: {},
+  }));
+  project = {
+    id: 'r_' + uid(),
+    name: src.name || '',
+    floor: '',
+    supervisor: src.supervisor || '',
+    contractor: src.contractor || '',
+    date: today(),
+    beams: src.beams.map(b => Object.assign({}, b, { id: uid(), axes: [...b.axes], segments: fresh(b.segments) })),
+    columns: fresh(src.columns),
+    slabs: fresh(src.slabs),
+  };
+  resetViewState();
+  writeNow();
+  renderSetup();
+  toast('Нов записник со структура од „' + (src.floor || src.name || 'записник') + '"');
+}
+
+function deleteRecord(id) {
+  const meta = records.find(r => r.id === id);
+  const label = meta ? (meta.floor || meta.name || 'записник') : 'записник';
+  if (!confirm(`Избриши го записникот „${label}" заедно со сите проверки и фотографии?\n\nОва не може да се врати.`)) return;
+  const p = id === project.id ? project : readRecord(id);
+  if (p) deletePhotosOf([...p.beams.flatMap(b => b.segments), ...p.columns, ...p.slabs]);
+  try { localStorage.removeItem(recKey(id)); } catch {}
+  records = records.filter(r => r.id !== id);
+  if (id === project.id) {
+    clearTimeout(saveTimer); saveTimer = null;
+    const next = records[0] && readRecord(records[0].id);
+    if (next) { project = next; resetViewState(); writeNow(); renderSetup(); }
+    else      { startNewRecord(); }
+  } else {
+    try { localStorage.setItem(INDEX_KEY, JSON.stringify(records)); } catch {}
+    renderRecordsList();
+  }
+  toast('Записникот е избришан');
+}
+
+function renderRecordsList() {
+  const el = document.getElementById('records-list'); if (!el) return;
+  const sorted = [...records].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  el.innerHTML = sorted.map(r => {
+    const isActive = r.id === project.id;
+    return `
+    <div class="record-row${isActive ? ' active' : ''}">
+      <div class="record-info">
+        <div class="record-title">${esc(r.floor || 'Без позиција')}</div>
+        <div class="record-meta mono">${esc(r.name || '—')} · ${esc(r.date || '')}</div>
+      </div>
+      <div class="record-actions">
+        ${isActive
+          ? '<span class="record-badge">отворен</span>'
+          : `<button class="btn btn-outline btn-sm" onclick="openRecord('${r.id}')">Отвори</button>`}
+        <button class="btn btn-outline btn-sm" onclick="cloneRecordStructure('${r.id}')" title="Нов записник со иста структура и проектни вредности, без проверки">⧉ Структура</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')" aria-label="Избриши записник">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ────────────────────────────────────────────────────────────────
+   BACKUP — export / import (проект + сите фотографии од IndexedDB)
+   Ова е единствениот начин податоците да излезат надвор од
+   прелистувачот — на нов уред, на диск, во e-mail итн.
+────────────────────────────────────────────────────────────────── */
+
+function collectAllPhotoIds(proj) {
+  const ids = [];
+  const scan = (item) => {
+    Object.keys(item.checks || {}).forEach(key => {
+      (item.checks[key].photos || []).forEach(id => ids.push(id));
+    });
+  };
+  proj.beams.forEach(bm => bm.segments.forEach(scan));
+  (proj.columns || []).forEach(scan);
+  (proj.slabs || []).forEach(scan);
+  return ids;
+}
+
+async function exportBackup() {
+  toast('Подготвувам backup…');
+  try {
+    const ids = collectAllPhotoIds(project);
+    const photos = {};
+    await Promise.all(ids.map(async id => {
+      const blob = await dbGetPhotoBlob(id);
+      if (blob) photos[id] = await blobToDataUrl(blob); // во JSON само base64
+    }));
+    const backup = {
+      app: 'armatura-kontrola',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      project,
+      photos,
+    };
+    const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const safeName = (project.name || 'armatura').replace(/[^\p{L}\p{N}_-]+/gu, '-');
+    a.href = url;
+    a.download = `backup-${safeName}-${project.date || today()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('Backup е преземен (' + ids.length + ' фотографии)');
+  } catch (e) {
+    console.error(e);
+    toast('Грешка при подготовка на backup');
+  }
+}
+
+async function importBackup(fileInput) {
+  const file = fileInput.files && fileInput.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const backup = JSON.parse(text);
+    const imported = backup && normalizeProject(backup.project);
+    if (!imported) throw new Error('invalid-structure');
+    flushSave();
+    // Увезениот backup станува НОВ записник (тековните не се менуваат).
+    // Фотографиите добиваат нови id-ва, за повторен увоз на ист фајл
+    // да не дели фотографии со веќе постоечки записник.
+    imported.id = 'r_' + uid();
+    const photos = backup.photos || {};
+    const idMap = {};
+    let photoCount = 0;
+    for (const item of [...imported.beams.flatMap(b => b.segments), ...imported.columns, ...imported.slabs]) {
+      for (const chk of Object.values(item.checks || {})) {
+        const kept = [];
+        for (const oldId of (chk.photos || [])) {
+          if (!photos[oldId]) continue;
+          if (!idMap[oldId]) {
+            idMap[oldId] = 'ph_' + uid();
+            const blob = await dataUrlToBlob(photos[oldId]);
+            await dbPutPhoto(idMap[oldId], blob);
+            cachePhotoBlob(idMap[oldId], blob);
+            photoCount++;
+          }
+          kept.push(idMap[oldId]);
+        }
+        chk.photos = kept;
+      }
+    }
+    project = imported;
+    resetViewState();
+    writeNow();
+    renderSetup();
+    renderSite();
+    if (activeTab === 'report') await renderReport();
+    toast('Backup увезен како нов записник (' + photoCount + ' фотографии)');
+  } catch (e) {
+    console.error(e);
+    toast('Невалиден backup фајл');
+  } finally {
+    fileInput.value = '';
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────
+   MODULE SWITCHING
+────────────────────────────────────────────────────────────────── */
+
+let activeSetupModule = 'beam'; // 'beam' | 'column' | 'slab'
+
+function setSetupModule(mod) {
+  activeSetupModule = mod;
+  ['beam','column','slab'].forEach(m => {
+    document.getElementById('setup-panel-' + m).style.display = m === mod ? 'block' : 'none';
+    const btn = document.getElementById('setup-mod-' + m);
+    btn.classList.toggle('active', m === mod);
+    btn.setAttribute('aria-pressed', String(m === mod));
+  });
+}
+
+function setActiveModule(mod) {
+  activeModule = mod;
+  quickForm = null; quickSearch = ''; quickFilter = 'all';
+  ['beam','column','slab'].forEach(m => {
+    const btn = document.getElementById('site-mod-' + m);
+    btn.classList.toggle('active', m === mod);
+    btn.setAttribute('aria-pressed', String(m === mod));
+  });
+  renderSiteBody();
+}
+
+function updateModuleProgress() {
+  if (quickActive()) { updateQuickProgress(); updateHeaderPct(); return; }
+  if (activeModule === 'beam') {
+    updateBeamProgress();
+  } else {
+    const items = currentModuleItems();
+    const st = aggregateStats(items);
+    document.getElementById('beam-progress').innerHTML = renderProgress(st.done, st.total, st.defects);
+    updateDefectFilterButton();
+    updateHeaderPct();
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────
+   COLUMN MUTATIONS
+────────────────────────────────────────────────────────────────── */
+
+function addColumn() {
+  const name = document.getElementById('nc-name').value.trim();
+  const axis = document.getElementById('nc-axis').value.trim();
+  const dim  = document.getElementById('nc-dim').value.trim() || '40/40';
+  if (!name) { toast('Внеси ознака на столбот'); return; }
+  const col = buildColumn(name, axis, dim);
+  project.columns.push(col);
+  document.getElementById('nc-name').value = '';
+  document.getElementById('nc-axis').value = '';
+  document.getElementById('nc-dim').value  = '';
+  save(); renderSetup();
+  toast('Столб ' + name + ' е додаден');
+}
+
+function removeColumn(id) {
+  if (!confirm('Избриши столб и сите негови проверки?')) return;
+  deletePhotosOf(project.columns.filter(c => c.id === id));
+  project.columns = project.columns.filter(c => c.id !== id);
+  save(); renderSetup();
+  if (activeTab === 'site') renderSiteBody();
+}
+
+function cloneColumn(id) {
+  const col = project.columns.find(c => c.id === id); if (!col) return;
+  const input = prompt(`Клонирање на столб ${col.name} — внеси ознака за новиот столб:`, '');
+  if (input === null) return;
+  const newName = input.trim();
+  if (!newName) { toast('Внеси ознака'); return; }
+  const clone = {
+    id: uid(), name: newName, axis: col.axis, dim: col.dim,
+    type: 'column', label: `Столб ${newName}`, short: newName,
+    design: Object.assign({}, col.design), checks: {},
+  };
+  project.columns.push(clone);
+  save(); renderSetup();
+  toast('Столб ' + newName + ' е клониран од ' + col.name);
+}
+
+function patchColumnDesign(colId, key, value) {
+  const col = project.columns.find(c => c.id === colId); if (!col) return;
+  col.design[key] = value; save();
+}
+
+function toggleColumnDesign(id) {
+  if (openBeamDesignSet.has(id)) openBeamDesignSet.delete(id);
+  else openBeamDesignSet.add(id);
+  const isOpen = openBeamDesignSet.has(id);
+  const el = document.getElementById('elemdesign-' + id);
+  if (el) el.classList.toggle('open', isOpen);
+  const btn = document.getElementById('elemdesign-toggle-' + id);
+  if (btn) btn.textContent = 'Проектни вредности ' + (isOpen ? '▴' : '▾');
+}
+
+/* ────────────────────────────────────────────────────────────────
+   SLAB MUTATIONS
+────────────────────────────────────────────────────────────────── */
+
+function addSlab() {
+  const name = document.getElementById('ns-name').value.trim();
+  const span = document.getElementById('ns-span').value.trim();
+  const d    = document.getElementById('ns-d').value.trim() || '20';
+  if (!name) { toast('Внеси ознака на плочата'); return; }
+  const slab = buildSlab(name, span, d);
+  project.slabs.push(slab);
+  document.getElementById('ns-name').value = '';
+  document.getElementById('ns-span').value = '';
+  document.getElementById('ns-d').value    = '';
+  save(); renderSetup();
+  toast('Плоча ' + name + ' е додадена');
+}
+
+function removeSlab(id) {
+  if (!confirm('Избриши плоча и сите нејзини проверки?')) return;
+  deletePhotosOf(project.slabs.filter(s => s.id === id));
+  project.slabs = project.slabs.filter(s => s.id !== id);
+  save(); renderSetup();
+  if (activeTab === 'site') renderSiteBody();
+}
+
+function cloneSlab(id) {
+  const slab = project.slabs.find(s => s.id === id); if (!slab) return;
+  const input = prompt(`Клонирање на плоча ${slab.name} — внеси ознака за новата плоча:`, '');
+  if (input === null) return;
+  const newName = input.trim();
+  if (!newName) { toast('Внеси ознака'); return; }
+  const clone = {
+    id: uid(), name: newName, span: slab.span, d: slab.d,
+    type: 'slab', label: `Плоча ${newName}`, short: newName,
+    design: Object.assign({}, slab.design), checks: {},
+  };
+  project.slabs.push(clone);
+  save(); renderSetup();
+  toast('Плоча ' + newName + ' е клонирана од ' + slab.name);
+}
+
+function patchSlabDesign(slabId, key, value) {
+  const slab = project.slabs.find(s => s.id === slabId); if (!slab) return;
+  slab.design[key] = value; save();
+}
+
+function toggleSlabDesign(id) { toggleColumnDesign(id); } // ист DOM pattern
+
+
+
+function setTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.querySelectorAll('#nav button').forEach(b => { b.classList.remove('active'); b.removeAttribute('aria-current'); });
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).setAttribute('aria-current', 'page');
+  if (tab === 'site')   { renderSite(); updateStickyOffsets(); }
+  if (tab === 'setup')  renderSetup();
+  if (tab === 'report') renderReport();
+}
+
+/* ────────────────────────────────────────────────────────────────
+   STICKY OFFSETS — го мериме реалниот header/site-sticky и ги
+   впишуваме како CSS променливи, така што .seg-spec-strip знае
+   точно под кое ниво да остане залепена.
+────────────────────────────────────────────────────────────────── */
+
+function updateStickyOffsets() {
+  requestAnimationFrame(() => {
+    const header = document.getElementById('header');
+    if (header) {
+      document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+    }
+    if (activeTab === 'site') {
+      const siteSticky = document.getElementById('site-sticky');
+      if (siteSticky) {
+        document.documentElement.style.setProperty('--site-sticky-h', siteSticky.offsetHeight + 'px');
+      }
+    }
+  });
+}
+
+window.addEventListener('resize', updateStickyOffsets);
+window.addEventListener('orientationchange', updateStickyOffsets);
+
+/* ────────────────────────────────────────────────────────────────
+   TOAST
+────────────────────────────────────────────────────────────────── */
+
+let toastTimer;
+/* action (опционално): { label, onClick, duration } — копче во пораката, пр. „Врати". */
+function toast(msg, action) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.toggle('has-action', !!action);
+  if (action) {
+    const btn = document.createElement('button');
+    btn.textContent = action.label;
+    btn.onclick = () => { el.classList.remove('show'); action.onClick(); };
+    el.appendChild(btn);
+  }
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), action ? (action.duration || 5000) : 2200);
+}
+
+/* ────────────────────────────────────────────────────────────────
+   PROJECT / BEAM MUTATIONS
+────────────────────────────────────────────────────────────────── */
+
+function patchProject(key, value) {
+  project[key] = value;
+  save();
+}
+
+function addBeam() {
+  const name = document.getElementById('nb-name').value.trim();
+  const b    = document.getElementById('nb-b').value.trim() || '30';
+  const d    = document.getElementById('nb-d').value.trim() || '50';
+  const axesRaw = document.getElementById('nb-axes').value;
+  const axes = axesRaw.split(',').map(s=>s.trim()).filter(Boolean);
+  if (!name || axes.length < 2) { toast('Внеси оска и барем 2 пресечни оски'); return; }
+  const leftCant  = document.getElementById('nb-left-cant').checked;
+  const rightCant = document.getElementById('nb-right-cant').checked;
+  const beam = {
+    id: uid(), name, b, d, axes,
+    leftCantilever: leftCant, rightCantilever: rightCant,
+    segments: buildSegments(axes, leftCant, rightCant),
+  };
+  project.beams.push(beam);
+  activeBeamId = beam.id;
+  document.getElementById('nb-name').value  = '';
+  document.getElementById('nb-b').value     = '';
+  document.getElementById('nb-d').value     = '';
+  document.getElementById('nb-axes').value  = '';
+  document.getElementById('nb-left-cant').checked  = false;
+  document.getElementById('nb-right-cant').checked = false;
+  save();
+  renderSetup();
+  toast('Греда ' + name + ' е додадена');
+}
+
+function cloneBeam(id) {
+  const bm = project.beams.find(b => b.id === id);
+  if (!bm) return;
+  const input = prompt(`Клонирање на греда ${bm.name} — внеси име на оската за новата греда:`, '');
+  if (input === null) return; // откажано
+  const newName = input.trim();
+  if (!newName) { toast('Внеси име на оска за новата греда'); return; }
+  if (project.beams.some(b => b.name === newName)) {
+    toast('Веќе постои греда со оска ' + newName);
+    return;
+  }
+  // исти оски, исто b/d, исти проектни вредности — нови id-ва и празни проверки на терен
+  const clonedSegments = bm.segments.map(s => ({
+    id: uid(),
+    type: s.type,
+    label: s.label,
+    short: s.short,
+    design: Object.assign({}, s.design),
+    checks: {},
+  }));
+  const clone = {
+    id: uid(),
+    name: newName,
+    b: bm.b,
+    d: bm.d,
+    axes: [...bm.axes],
+    leftCantilever: !!bm.leftCantilever,
+    rightCantilever: !!bm.rightCantilever,
+    segments: clonedSegments,
+  };
+  project.beams.push(clone);
+  activeBeamId = clone.id;
+  save();
+  renderSetup();
+  toast('Греда ' + newName + ' е клонирана од ' + bm.name);
+}
+
+function removeBeam(id) {
+  if (!confirm('Избриши греда и сите нејзини проверки?')) return;
+  const bm = project.beams.find(b => b.id === id);
+  if (bm) deletePhotosOf(bm.segments);
+  project.beams = project.beams.filter(b => b.id !== id);
+  if (project.beams.length) activeBeamId = project.beams[0].id;
+  save();
+  renderSetup();
+  if (activeTab === 'site') renderSite();
+}
+
+function patchDesign(beamId, segId, key, value) {
+  const seg = findSegLike(beamId, segId);
+  if (!seg) return;
+  seg.design[key] = value;
+  save();
+}
+
+/* ────────────────────────────────────────────────────────────────
+   CHECK MUTATIONS
+────────────────────────────────────────────────────────────────── */
+
+/* Повторен преглед: кога дефект (✕) подоцна се означи како во ред (✓),
+   се памети дека бил дефект и кога е отстранет — за записникот.
+   Промена ✕→✓ во рок од 60 с се смета за погрешен клик, не за санација. */
+const DEFECT_MISCLICK_MS = 60 * 1000;
+
+function withDefectHistory(existing, patch) {
+  if (patch.status === undefined || patch.status === existing.status) return patch;
+  const out = Object.assign({ accepted: false }, patch); // прифатено отстапување важи само додека е изречно зададено
+  if (patch.status === 2) {
+    out.wasDefect = true;
+    out.defectAt = Date.now();
+    out.fixedAt = null;
+  } else if (existing.status === 2 && patch.status === 1) {
+    if (existing.defectAt && Date.now() - existing.defectAt < DEFECT_MISCLICK_MS) {
+      out.wasDefect = false;
+      out.fixedAt = null;
+    } else {
+      out.fixedAt = nowStamp();
+    }
+  } else if (patch.status === 0) {
+    out.fixedAt = null;
+  }
+  return out;
+}
+
+function patchCheck(beamId, segId, key, patch) {
+  const seg = findSegLike(beamId, segId); if(!seg) return;
+  const existing = getCheck(seg, key);
+  seg.checks[key] = Object.assign({}, existing, withDefectHistory(existing, patch));
+  save();
+  updateCheckRowUI(beamId, segId, key);
+  updateStripSeg(seg);
+  updateModuleProgress();
+  updateHeaderPct();
+}
+
+function setStatus(beamId, segId, key, status) {
+  patchCheck(beamId, segId, key, {status});
+  // во defect-only режим статусот одлучува дали редот/сегментот воопшто се прикажува
+  if (defectOnlyMode) { renderSiteBody(); return; }
+  maybeAutoCollapse(beamId, segId);
+}
+
+function maybeAutoCollapse(beamId, segId) {
+  const seg = findSegLike(beamId, segId); if (!seg) return;
+  const st = segStats(seg);
+  // само ако е 100% завршено, БЕЗ дефекти, и не е веќе собрано
+  if (st.total > 0 && st.done === st.total && st.defects === 0 && !isSegCollapsed(segId)) {
+    setTimeout(() => setSegCollapsed(segId, true), 250);
+  }
+}
+
+function markAllOk(ctxId, segId) {
+  const seg = findSegLike(ctxId, segId); if(!seg) return;
+  checksFor(seg.type).forEach(def => {
+    const existing = getCheck(seg, def.key);
+    seg.checks[def.key] = Object.assign({}, existing, withDefectHistory(existing, { status: 1 }));
+  });
+  save();
+  if (defectOnlyMode) {
+    renderSiteBody();
+  } else {
+    rerenderItemCard(ctxId, seg);
+    updateStripSeg(seg);
+    updateModuleProgress();
+    updateHeaderPct();
+    setTimeout(() => setSegCollapsed(segId, true), 250);
+  }
+  toast(seg.label + ' — сè означено како во ред');
+}
+
+function rerenderItemCard(ctxId, seg) {
+  const el = document.getElementById('seg-' + seg.id);
+  if (el) el.outerHTML = renderSiteCard(ctxId, seg);
+}
+
+function setNote(beamId, segId, key, note) {
+  patchCheck(beamId, segId, key, {note});
+}
+
+async function addPhotos(beamId, segId, key, files) {
+  const seg = findSegLike(beamId, segId); if(!seg) return;
+  const existing = getCheck(seg, key);
+  const photoBtn = document.getElementById(`photobtn-${segId}-${key}`);
+  if (photoBtn) photoBtn.querySelector('span').textContent = '…';
+  const newIds = [];
+  for (const f of Array.from(files)) {
+    try {
+      const blob = await compressImage(f);
+      const id = 'ph_' + uid();
+      const ok = await dbPutPhoto(id, blob);
+      if (ok) {
+        cachePhotoBlob(id, blob);
+        newIds.push(id);
+      } else {
+        toast('Фотографијата не можеше да се зачува');
+      }
+    } catch {
+      toast('Неисправна фотографија — прескокната');
+    }
+  }
+  patchCheck(beamId, segId, key, { photos: [...existing.photos, ...newIds] });
+  refreshPhotoStrip(beamId, segId, key);
+}
+
+/* Бришење со „Врати": фотографијата веднаш се трга од точката, а од
+   IndexedDB се брише дури по истекот на рокот (или при затворање). */
+const PHOTO_UNDO_MS = 6000;
+const pendingPhotoDeletes = new Map(); // photoId -> timer
+
+function finalizePhotoDelete(id) {
+  clearTimeout(pendingPhotoDeletes.get(id));
+  pendingPhotoDeletes.delete(id);
+  uncachePhoto(id);
+  dbDeletePhoto(id);
+}
+function flushPhotoDeletes() {
+  [...pendingPhotoDeletes.keys()].forEach(finalizePhotoDelete);
+}
+window.addEventListener('pagehide', flushPhotoDeletes);
+
+function removePhoto(beamId, segId, key, idx) {
+  const seg = findSegLike(beamId, segId); if(!seg) return;
+  const chk = getCheck(seg, key);
+  const removedId = chk.photos[idx];
+  if (!removedId) return;
+  patchCheck(beamId, segId, key, { photos: chk.photos.filter((_,i)=>i!==idx) });
+  refreshPhotoStrip(beamId, segId, key);
+  pendingPhotoDeletes.set(removedId, setTimeout(() => finalizePhotoDelete(removedId), PHOTO_UNDO_MS));
+  toast('Фотографијата е отстранета', {
+    label: 'Врати',
+    duration: PHOTO_UNDO_MS,
+    onClick: () => {
+      if (!pendingPhotoDeletes.has(removedId)) return;
+      clearTimeout(pendingPhotoDeletes.get(removedId));
+      pendingPhotoDeletes.delete(removedId);
+      const cur = findSegLike(beamId, segId); if (!cur) return;
+      const photos = [...getCheck(cur, key).photos];
+      photos.splice(Math.min(idx, photos.length), 0, removedId);
+      patchCheck(beamId, segId, key, { photos });
+      refreshPhotoStrip(beamId, segId, key);
+    },
+  });
+}
+
+/* ────────────────────────────────────────────────────────────────
+   GRANULAR DOM UPDATES (avoids full re-render on each keystroke)
+────────────────────────────────────────────────────────────────── */
+
+function rowId(segId, key)    { return `row-${segId}-${key}`; }
+function toggleId(segId, key) { return `tgl-${segId}-${key}`; }
+function noteWrapId(segId,key){ return `notewrap-${segId}-${key}`; }
+function photoWrapId(segId,key){ return `photowrap-${segId}-${key}`; }
+function fixedId(segId,key)    { return `fixed-${segId}-${key}`; }
+
+function renderFixedPill(chk) {
+  if (chk.status === 1 && chk.wasDefect && chk.fixedAt)
+    return `<div class="fixed-pill mono">↺ отстранет дефект · ${esc(chk.fixedAt)}</div>`;
+  return '';
+}
+
+function updateCheckRowUI(beamId, segId, key) {
+  const seg = findSegLike(beamId, segId); if(!seg) return;
+  const chk = getCheck(seg, key);
+  const row = document.getElementById(rowId(segId,key)); if(!row) return;
+  row.className = 'check-row' + (chk.status===1 ? ' status-ok' : chk.status===2 ? ' status-bad' : '');
+  const tgl = document.getElementById(toggleId(segId,key)); if(!tgl) return;
+  tgl.querySelectorAll('.st-btn').forEach(btn => {
+    btn.className = 'st-btn';
+    const s = parseInt(btn.dataset.status);
+    if (s===0 && chk.status===0) btn.classList.add('active-none');
+    if (s===1 && chk.status===1) btn.classList.add('active-ok');
+    if (s===2 && chk.status===2) btn.classList.add('active-bad');
+    btn.setAttribute('aria-pressed', String(s === chk.status));
+  });
+  const fixedEl = document.getElementById(fixedId(segId,key));
+  if (fixedEl) fixedEl.innerHTML = renderFixedPill(chk);
+  const notBtn = document.getElementById(`notebtn-${segId}-${key}`);
+  if(notBtn) {
+    const dot = notBtn.querySelector('.dot');
+    if(dot) dot.style.display = chk.note ? 'inline-block' : 'none';
+  }
+  const segEl = document.getElementById(`seg-${segId}`);
+  if (segEl) {
+    const st = segStats(seg);
+    const meta = statusMeta(st);
+    const pctEl = segEl.querySelector('.seg-pct'); if(pctEl) pctEl.textContent = meta.icon + ' ' + meta.text;
+  }
+}
+
+function refreshPhotoStrip(beamId, segId, key) {
+  const seg = findSegLike(beamId, segId); if(!seg) return;
+  const chk = getCheck(seg, key);
+  const wrap = document.getElementById(photoWrapId(segId,key)); if(!wrap) return;
+  const photoBtn = document.getElementById(`photobtn-${segId}-${key}`);
+  if(photoBtn) photoBtn.querySelector('span').textContent = chk.photos.length ? `(${chk.photos.length})` : '';
+  wrap.innerHTML = renderPhotoStrip(beamId, segId, key, chk.photos);
+}
+
+function updateStripSeg(seg) {
+  const block = document.querySelector(`#axis-strip [data-segid="${seg.id}"] .strip-seg-block`);
+  if (!block) return;
+  block.className = `strip-seg-block ${seg.type} ${segColor(seg)}` + (seg.id===activeSegId?' active':'');
+}
+
+function updateBeamProgress() {
+  if (quickMode) { updateQuickProgress(); return; }
+  const beam = currentBeam();
+  const st = beamStats(beam);
+  document.getElementById('beam-progress').innerHTML = renderProgress(st.done, st.total, st.defects);
+  updateDefectFilterButton();
+  refreshBeamSelectOptions();
+}
+
+function updateHeaderPct() {
+  const st = totalStats(project);
+  const pct = st.total ? Math.round(st.done/st.total*100) : 0;
+  document.getElementById('hdr-pct').textContent = pct + '%';
+}
+
+/* ────────────────────────────────────────────────────────────────
+   HTML BUILDERS
+────────────────────────────────────────────────────────────────── */
+
+function renderProgress(done, total, defects) {
+  const pct = total ? Math.round(done/total*100) : 0;
+  return `
+    <div class="progress-meta">
+      <span>Прегледано ${done}/${total}</span>
+      <span class="${defects?'has-defects':''}">${defects ? defects+' дефект'+(defects>1?'и':'') : 'без дефекти'}</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill ${defects?'bad':'ok'}" style="width:${pct}%"></div>
+    </div>`;
+}
+
+function renderPhotoStrip(beamId, segId, key, photoIds) {
+  if (!photoIds.length) return '';
+  return photoIds.map((id,i) => {
+    const cached = photoCache[id];
+    if (cached) {
+      return `
+      <div class="photo-thumb">
+        <img src="${cached}" alt="фото ${i+1}" />
+        <button class="photo-del" onclick="removePhoto('${beamId}','${segId}','${key}',${i})" aria-label="Отстрани фотографија">✕</button>
+      </div>`;
+    }
+    // не е во меморија — прикажи placeholder и вчитај асинхроно од IndexedDB
+    const domId = `phimg-${segId}-${key}-${i}`;
+    loadPhotoIntoDom(id, domId);
+    return `
+    <div class="photo-thumb" id="${domId}">
+      <div class="photo-loading">…</div>
+      <button class="photo-del" onclick="removePhoto('${beamId}','${segId}','${key}',${i})" aria-label="Отстрани фотографија">✕</button>
+    </div>`;
+  }).join('');
+}
+
+async function loadPhotoIntoDom(id, domId) {
+  const url = await dbGetPhoto(id); // го кешира и object URL-от
+  if (!url) return;
+  const el = document.getElementById(domId);
+  if (!el) return; // корисникот веќе отишол од екранот
+  const loading = el.querySelector('.photo-loading');
+  if (loading) loading.remove();
+  const img = document.createElement('img');
+  img.src = url;
+  img.alt = '';
+  el.insertBefore(img, el.firstChild);
+}
+
+function renderCheckRow(beamId, seg, def) {
+  const chk = getCheck(seg, def.key);
+  const designVal = checkDesignDisplay(seg, def);
+  return `
+  <div class="check-row${chk.status===1?' status-ok':chk.status===2?' status-bad':''}" id="${rowId(seg.id,def.key)}">
+    <div class="check-row-top">
+      <div class="check-row-text">
+        <div class="check-label">${def.label}</div>
+        ${designVal ? `<div class="design-pill mono">проект: ${esc(designVal)}</div>` : ''}
+        ${chk.built ? `<div class="design-pill mono">вградено: ${esc(checkComparison(seg, def, chk).diff)}</div>` : ''}
+        <div id="${fixedId(seg.id,def.key)}">${renderFixedPill(chk)}</div>
+      </div>
+      <div class="status-toggle" id="${toggleId(seg.id,def.key)}" role="group" aria-label="Статус">
+        <button class="st-btn${chk.status===0?' active-none':''}" data-status="0" aria-pressed="${chk.status===0}"
+          onclick="setStatus('${beamId}','${seg.id}','${def.key}',0)" aria-label="Непроверено">—</button>
+        <button class="st-btn${chk.status===1?' active-ok':''}" data-status="1" aria-pressed="${chk.status===1}"
+          onclick="setStatus('${beamId}','${seg.id}','${def.key}',1)" aria-label="Во ред">✓</button>
+        <button class="st-btn${chk.status===2?' active-bad':''}" data-status="2" aria-pressed="${chk.status===2}"
+          onclick="setStatus('${beamId}','${seg.id}','${def.key}',2)" aria-label="Дефект">✕</button>
+      </div>
+    </div>
+    <div class="check-actions">
+      <button class="check-action-btn" id="notebtn-${seg.id}-${def.key}"
+        onclick="toggleNote('${seg.id}','${def.key}')">
+        💬 Забелешка
+        <span class="dot" style="display:${chk.note?'inline-block':'none'}"></span>
+      </button>
+      ${isVoiceSupported() ? `
+      <button class="check-action-btn mic-btn" id="${micBtnId(seg.id,def.key)}"
+        onclick="startVoiceForCheck('${beamId}','${seg.id}','${def.key}')">
+        🎤 Диктирај
+        <span class="mic-status" id="${micStatusId(seg.id,def.key)}" style="display:none">
+          <span class="rec-dot"></span>слушам…
+        </span>
+      </button>` : ''}
+      <button class="check-action-btn" id="photobtn-${seg.id}-${def.key}"
+        onclick="document.getElementById('fileinp-${seg.id}-${def.key}').click()">
+        📷 Фото <span>${chk.photos.length ? '('+chk.photos.length+')' : ''}</span>
+      </button>
+      <input type="file" id="fileinp-${seg.id}-${def.key}" accept="image/*" capture="environment" multiple
+        style="display:none" onchange="addPhotos('${beamId}','${seg.id}','${def.key}',this.files);this.value=''"/>
+    </div>
+    <div id="${noteWrapId(seg.id,def.key)}" style="display:${chk.note?'block':'none'}">
+      <textarea class="note-area" placeholder="Што е констатирано на лице место?"
+        oninput="setNote('${beamId}','${seg.id}','${def.key}',this.value)">${esc(chk.note)}</textarea>
+    </div>
+    <div class="photo-strip" id="${photoWrapId(seg.id,def.key)}">
+      ${renderPhotoStrip(beamId, seg.id, def.key, chk.photos)}
+    </div>
+  </div>`;
+}
+
+/* ────────────────────────────────────────────────────────────────
+   VOICE NOTE — диктирање на забелешки преку Web Speech API.
+   Работи само во Chrome/Edge на Android и десктоп (webkitSpeechRecognition).
+   Ако не е поддржано, копчето воопшто не се исцртува (renderCheckRow).
+────────────────────────────────────────────────────────────────── */
+
+function getSpeechRecognitionCtor() {
+  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+}
+
+function isVoiceSupported() {
+  return !!getSpeechRecognitionCtor();
+}
+
+function micBtnId(segId, key)    { return `micbtn-${segId}-${key}`; }
+function micStatusId(segId, key) { return `micstat-${segId}-${key}`; }
+
+function setMicUI(segId, key, recording) {
+  const btn = document.getElementById(micBtnId(segId, key));
+  if (btn) btn.classList.toggle('recording', recording);
+  const status = document.getElementById(micStatusId(segId, key));
+  if (status) status.style.display = recording ? 'inline-flex' : 'none';
+}
+
+function startVoiceForCheck(beamId, segId, key) {
+  // отвори ја забелешката пред да почне диктирањето, инаку текстот нема каде да се гледа
+  const wrap = document.getElementById(noteWrapId(segId, key));
+  if (wrap && wrap.style.display !== 'block') wrap.style.display = 'block';
+  toggleVoiceNote(beamId, segId, key);
+}
+
+function toggleVoiceNote(beamId, segId, key) {
+  const Ctor = getSpeechRecognitionCtor();
+  if (!Ctor) { toast('Гласовен внес не е поддржан во овој прелистувач'); return; }
+
+  // веќе снима нешто — секогаш прво го запираме тековното снимање.
+  // ако е истата контролна точка, тоа е сè (toggle off). ако е друга,
+  // корисникот треба уште еднаш да кликне откако претходното ќе запре —
+  // ова избегнува race condition со преклопени SpeechRecognition сесии.
+  if (voiceRecognition) {
+    const sameTarget = voiceTarget && voiceTarget.segId === segId && voiceTarget.key === key;
+    voiceRecognition.stop();
+    if (!sameTarget) toast('Прво го запирам претходното снимање — кликни пак');
+    return;
+  }
+
+  // findSegLike работи и за греди и за столбови/плочи (ctxId)
+  const seg = findSegLike(beamId, segId); if (!seg) return;
+  const baseText = getCheck(seg, key).note || '';
+
+  const rec = new Ctor();
+  rec.lang = 'mk-MK';
+  rec.continuous = true;
+  rec.interimResults = true;
+
+  rec.onresult = (e) => {
+    let finalText = '';
+    let interim = '';
+    for (let i = 0; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) finalText += r[0].transcript;
+      else interim += r[0].transcript;
+    }
+    const sep = baseText && (finalText || interim) ? ' ' : '';
+    const combined = baseText + sep + finalText + interim;
+    const ta = document.querySelector(`#${noteWrapId(segId, key)} textarea`);
+    if (ta) ta.value = combined;
+  };
+
+  rec.onerror = (e) => {
+    if (e.error === 'no-speech' || e.error === 'aborted') return;
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      toast('Пристапот до микрофон е одбиен');
+    } else {
+      toast('Грешка при гласовен внес (' + e.error + ')');
+    }
+  };
+
+  rec.onend = () => {
+    // зачувај го текстот што е во полето во моментот на прекин на ОВАА сесија
+    const ta = document.querySelector(`#${noteWrapId(segId, key)} textarea`);
+    if (ta) setNote(beamId, segId, key, ta.value);
+    setMicUI(segId, key, false);
+    if (voiceRecognition === rec) {
+      voiceRecognition = null;
+      voiceTarget = null;
+    }
+  };
+
+  voiceRecognition = rec;
+  voiceTarget = { beamId, segId, key };
+  setMicUI(segId, key, true);
+  try {
+    rec.start();
+  } catch (err) {
+    toast('Не можам да го стартувам микрофонот');
+    setMicUI(segId, key, false);
+    voiceRecognition = null;
+    voiceTarget = null;
+  }
+}
+
+function toggleNote(segId, key) {
+  const wrap = document.getElementById(noteWrapId(segId,key));
+  if (!wrap) return;
+  const open = wrap.style.display === 'block';
+  wrap.style.display = open ? 'none' : 'block';
+  if (!open) wrap.querySelector('textarea').focus();
+}
+
+/* Една картичка за терен за сите елементи: сегмент од греда
+   (потпора/поле/конзола), столб или плоча. ctxId е id на гредата,
+   COL_CTX или SLAB_CTX. */
+function renderSiteCard(ctxId, seg) {
+  const st = segStats(seg);
+  const meta = statusMeta(st);
+  const isSlab = seg.type === 'slab';
+  const stripCls = headerStyleClass(seg.type);          // боја на лентата со проектни вредности
+  const headCls  = isSlab ? 'slab' : stripCls;           // плочите имаат посебна боја на заглавје
+  const allChecks = checksFor(seg.type);
+  const checks = defectOnlyMode
+    ? allChecks.filter(def => getCheck(seg, def.key).status === 2)
+    : allChecks;
+  const spec = buildSpecSummary(seg);
+  const collapsed = isSegCollapsed(seg.id);
+  const eyebrow = typeEyebrowLabel(seg.type) + (defectOnlyMode ? ' · само дефекти' : '');
+  const metaLine = seg.type === 'column' ? (seg.axis || '') + (seg.dim ? ' · ' + seg.dim + ' см' : '')
+                 : isSlab               ? (seg.span || '') + (seg.d   ? ' · d=' + seg.d  + ' см' : '')
+                 : '';
+  return `
+  <div class="seg-card${collapsed?' collapsed':''}" id="seg-${seg.id}">
+    <div class="seg-header ${headCls}" onclick="toggleSegCollapse('${seg.id}')"
+      role="button" tabindex="0" aria-expanded="${!collapsed}"
+      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSegCollapse('${seg.id}');}">
+      <div class="seg-header-left">
+        <span class="seg-chevron" aria-hidden="true">${collapsed?'▸':'▾'}</span>
+        <div class="seg-title">
+          <div class="type-eyebrow">${eyebrow}</div>
+          <h3>${esc(seg.label)}</h3>
+          ${metaLine ? `<div class="seg-meta">${esc(metaLine)}</div>` : ''}
+          <div class="seg-pct">${meta.icon} ${meta.text}</div>
+        </div>
+      </div>
+      <div class="seg-header-right">
+        <button class="check-all-btn" onclick="event.stopPropagation(); markAllOk('${ctxId}','${seg.id}')" title="Ги означува сите точки во ${esc(seg.label)} како во ред">
+          ✓ Сè ОК
+        </button>
+      </div>
+    </div>
+    <div class="seg-spec-strip ${stripCls}${spec?'':' empty'}">
+      ${spec ? spec : 'Нема внесени проектни вредности — пополни во „Внес"'}
+    </div>
+    ${checks.map(def => renderCheckRow(ctxId, seg, def)).join('')}
+  </div>`;
+}
+
+function esc(str) {
+  return String(str||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ────────────────────────────────────────────────────────────────
+   RENDER: SITE
+────────────────────────────────────────────────────────────────── */
+
+/* ────────────────────────────────────────────────────────────────
+   RENDER: ELEMENT SETUP CARD (Столб / Плоча во Внес екран)
+────────────────────────────────────────────────────────────────── */
+
+function renderElemSetupCard(elem, removeFn, cloneFn, designPatchFn) {
+  const isCol  = elem.type === 'column';
+  const fields = designFieldsFor(elem.type);
+  const isOpen = openBeamDesignSet.has(elem.id);
+  const summary = buildSetupSegSummary(elem);
+
+  const metaLine = isCol
+    ? `${elem.axis ? esc(elem.axis) + ' · ' : ''}${esc(elem.dim)} см`
+    : `${elem.span ? esc(elem.span) + ' · ' : ''}d=${esc(elem.d)} см`;
+
+  const designRows = `
+    <div class="design-grid cols-${fields.length > 3 ? 4 : fields.length}">
+      ${fields.map(f => `
+      <div class="field">
+        <label class="label" for="dz-${elem.id}-${f.key}">${esc(f.label)}</label>
+        <input id="dz-${elem.id}-${f.key}" type="text" class="mono" value="${esc(elem.design[f.key]||'')}" placeholder="${esc(f.ph)}"
+          oninput="patchDesign('${isCol?COL_CTX:SLAB_CTX}','${elem.id}','${f.key}',this.value)"
+          onblur="applyDesignAutoFormat(this,'${isCol?COL_CTX:SLAB_CTX}','${elem.id}','${f.key}','${f.kind}')" />
+      </div>`).join('')}
+    </div>`;
+
+  return `
+  <div class="elem-card">
+    <div class="elem-card-header${isCol?'':' slab-hdr'}">
+      <div>
+        <h3>${esc(elem.label)}</h3>
+        <div class="elem-card-meta">${metaLine}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" id="elemdesign-toggle-${elem.id}"
+          onclick="${isCol?'toggleColumnDesign':'toggleSlabDesign'}('${elem.id}')">Проектни вредности ${isOpen?'▴':'▾'}</button>
+        <button class="btn btn-outline btn-sm" onclick="${cloneFn}('${elem.id}')">⧉ Клонирај</button>
+        <button class="btn btn-danger btn-sm" onclick="${removeFn}('${elem.id}')">✕</button>
+      </div>
+    </div>
+    <div class="elem-design-body${isOpen?' open':''}" id="elemdesign-${elem.id}">
+      ${designRows}
+    </div>
+  </div>`;
+}
+
+/* ── Шема на гредата во лентата за избор на сегмент ── */
+
+// прв профил од стринг: "5Ф18, L=3.57м (поз.17)" → "5Ф18"
+function firstRebar(str) {
+  const m = /(\d+)\s*[ФØ]\s*(\d+)/.exec(str || '');
+  return m ? `${m[1]}Ф${m[2]}` : '';
+}
+
+/* Зони на узенгии од стринг: "16Ф8/10 · 14Ф8/20 · 17Ф8/10 см" → три зони
+   (25/50/25%); "Ф8/10 см" → една зона. Враќа [{from, to, step}] во [0..1]. */
+function stirrupZones(str) {
+  const steps = [...String(str || '').matchAll(/[ФØ]\s*\d+\s*\/\s*(\d+(?:[.,]\d+)?)/g)].map(m => parseFloat(m[1].replace(',', '.')));
+  if (!steps.length) return [];
+  if (steps.length >= 3) return [
+    { from: 0,   to: .25, step: steps[0] },
+    { from: .25, to: .75, step: steps[1] },
+    { from: .75, to: 1,   step: steps[steps.length - 1] },
+  ];
+  return [{ from: 0, to: 1, step: steps[0] }];
+}
+
+function renderStripSeg(seg) {
+  const d = seg.design || {};
+  const W = seg.type === 'support' ? 46 : seg.type === 'span' ? 104 : 72; // мора да одговара на CSS
+  const top    = seg.type === 'support' ? (firstRebar(d.riders) ? '+' + firstRebar(d.riders) : firstRebar(d.topRebar))
+               : seg.type === 'span'    ? firstRebar(d.topAssembly)
+               :                          firstRebar(d.topRebar);
+  const bottom = seg.type === 'span' ? firstRebar(d.bottomRebar)
+               : seg.type === 'cantilever' ? firstRebar(d.bottomAssembly) : '';
+  // узенгии: растојание меѓу цртичките ~0.45 px по cm (10 см → 4.5 px)
+  let ticks = '';
+  stirrupZones(d.stirrups).forEach(z => {
+    const gap = Math.max(3, z.step * 0.45);
+    for (let x = z.from * W + gap / 2; x < z.to * W; x += gap)
+      ticks += `<line x1="${x.toFixed(1)}" y1="3" x2="${x.toFixed(1)}" y2="23" />`;
+  });
+  const hasTop = !!(seg.type === 'support' ? (d.topRebar || d.riders) : seg.type === 'span' ? d.topAssembly : d.topRebar);
+  const hasBot = !!(seg.type === 'span' ? d.bottomRebar : seg.type === 'cantilever' ? d.bottomAssembly : true);
+  const dim = defectOnlyMode && segStats(seg).defects === 0;
+  const active = seg.id === activeSegId;
+  return `
+  <div class="strip-seg ${seg.type}${dim?' dim':''}" data-segid="${seg.id}" onclick="jumpToSeg('${seg.id}')" title="${esc(seg.label)}">
+    <div class="strip-rebar">${esc(top)}</div>
+    <div class="strip-seg-block ${seg.type} ${segColor(seg)}${active?' active':''}">
+      <svg viewBox="0 0 ${W} 26" preserveAspectRatio="none" aria-hidden="true">
+        <g stroke="var(--ink)" stroke-width="1" opacity=".45">${ticks}</g>
+        ${hasTop ? `<line x1="0" y1="4" x2="${W}" y2="4" stroke="var(--ink)" stroke-width="2.2" />` : ''}
+        ${hasBot ? `<line x1="0" y1="22" x2="${W}" y2="22" stroke="var(--ink)" stroke-width="2.2" />` : ''}
+      </svg>
+    </div>
+    <div class="strip-col"></div>
+    <div class="strip-rebar">${esc(bottom)}</div>
+    <div class="strip-seg-lbl${active?' active':''}">${esc(seg.short)}</div>
+  </div>`;
+}
+
+function selectBeam(id) {
+  activeBeamId = id;
+  renderSiteBody();
+}
+
+function renderSite() {
+  if (activeModule === 'beam') {
+    const beam = currentBeam();
+    if (beam) {
+      activeBeamId = beam.id;
+      const sel = document.getElementById('beam-select');
+      sel.innerHTML = project.beams.map(b =>
+        `<option value="${b.id}"${b.id===activeBeamId?' selected':''}>${esc(beamOptionLabel(b))}</option>`
+      ).join('');
+      updateBeamSelectBorder();
+    }
+  }
+  renderSiteBody();
+}
+
+function renderSiteBody() {
+  const isBeam = activeModule === 'beam';
+  // beam-select и axis-strip се само за греди; филтерот за дефекти и
+  // Отвори/Собери сè остануваат видливи во сите модули
+  document.getElementById('beam-select').style.display     = isBeam ? '' : 'none';
+  document.getElementById('axis-strip-wrap').style.display = isBeam ? '' : 'none';
+  document.getElementById('seg-list').style.display        = isBeam ? 'block' : 'none';
+  document.getElementById('elem-list-wrap').style.display  = isBeam ? 'none' : 'block';
+
+  const quick = quickActive();
+  document.getElementById('quick-bar').style.display    = activeModule === 'column' ? 'none' : '';
+  document.getElementById('site-toolbar').style.display = quick ? 'none' : '';
+  if (quick) {
+    document.getElementById('axis-strip-wrap').style.display = 'none';
+    renderQuick();
+    return;
+  }
+
+  if (activeModule !== 'column') renderModeBar();
+  if (isBeam) {
+    const beam = currentBeam();
+    if (!beam) {
+      document.getElementById('beam-select').innerHTML = '';
+      document.getElementById('beam-progress').innerHTML = '';
+      document.getElementById('axis-strip').innerHTML = '';
+      document.getElementById('seg-list').innerHTML =
+        '<div class="empty-state">Нема греди. Додади греда или вчитај JSON во „Внес".</div>';
+      updateDefectFilterButton();
+      updateHeaderPct();
+      updateStickyOffsets();
+      return;
+    }
+    const st = beamStats(beam);
+    document.getElementById('beam-progress').innerHTML = renderProgress(st.done, st.total, st.defects);
+    document.getElementById('axis-strip').innerHTML = beam.segments.map(renderStripSeg).join('');
+    const visibleSegs = defectOnlyMode ? beam.segments.filter(s => segStats(s).defects > 0) : beam.segments;
+    document.getElementById('seg-list').innerHTML = visibleSegs.length
+      ? visibleSegs.map(seg => renderSiteCard(beam.id, seg)).join('')
+      : (defectOnlyMode ? `<div class="empty-state">Нема дефекти во греда ${esc(beam.name)}. 🎉</div>` : '');
+    updateDefectFilterButton();
+    refreshBeamSelectOptions();
+  } else {
+    // col / slab
+    const ctxId = currentModuleCtxId();
+    const items = currentModuleItems();
+    const st = aggregateStats(items);
+    document.getElementById('beam-progress').innerHTML = renderProgress(st.done, st.total, st.defects);
+    const visible = defectOnlyMode ? items.filter(s => segStats(s).defects > 0) : items;
+    document.getElementById('elem-list-wrap').innerHTML = visible.length
+      ? `<div style="padding:14px 14px 0">${visible.map(s => renderSiteCard(ctxId, s)).join('')}</div>`
+      : `<div class="empty-state" style="margin:14px">${defectOnlyMode ? 'Нема дефекти во оваа листа. 🎉' : 'Нема додадени елементи. Оди во „Внес" и додај.'}</div>`;
+    updateDefectFilterButton();
+  }
+
+  updateHeaderPct();
+  updateStickyOffsets();
+}
+
+function toggleDefectFilter() {
+  defectOnlyMode = !defectOnlyMode;
+  renderSiteBody();
+}
+
+function updateDefectFilterButton() {
+  const btn = document.getElementById('defect-filter-btn'); if(!btn) return;
+  const items = currentModuleItems();
+  const st = aggregateStats(items);
+  btn.classList.toggle('active', defectOnlyMode);
+  btn.setAttribute('aria-pressed', String(defectOnlyMode));
+  const cnt = document.getElementById('defect-filter-count');
+  if (cnt) cnt.textContent = st.defects ? '(' + st.defects + ')' : '';
+}
+
+function jumpToSeg(segId) {
+  activeSegId = segId;
+  document.querySelectorAll('#axis-strip .strip-seg-block').forEach(el => {
+    const parent = el.closest('[data-segid]');
+    el.classList.toggle('active', parent && parent.dataset.segid === segId);
+  });
+  document.querySelectorAll('#axis-strip .strip-seg-lbl').forEach(el => {
+    const parent = el.closest('[data-segid]');
+    el.classList.toggle('active', parent && parent.dataset.segid === segId);
+  });
+  if (isSegCollapsed(segId)) setSegCollapsed(segId, false);
+  const el = document.getElementById('seg-'+segId);
+  if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+
+
+function refreshBeamSelectOptions() {
+  const sel = document.getElementById('beam-select'); if (!sel) return;
+  Array.from(sel.options).forEach(opt => {
+    const b = project.beams.find(x => x.id === opt.value);
+    if (b) opt.textContent = beamOptionLabel(b);
+  });
+  updateBeamSelectBorder();
+}
+
+function updateBeamSelectBorder() {
+  const sel = document.getElementById('beam-select'); if (!sel) return;
+  sel.classList.remove('status-bad','status-ok','status-part','status-none');
+  const beam = currentBeam(); if (!beam) return;
+  sel.classList.add(statusMeta(beamStats(beam)).cls);
+}
+
+/* ────────────────────────────────────────────────────────────────
+   RENDER: SETUP
+────────────────────────────────────────────────────────────────── */
+
+function renderSetup() {
+  renderRecordsList();
+  document.getElementById('inp-name').value       = project.name       || '';
+  document.getElementById('inp-floor').value      = project.floor      || '';
+  document.getElementById('inp-supervisor').value = project.supervisor || '';
+  document.getElementById('inp-contractor').value = project.contractor || '';
+  document.getElementById('inp-date').value       = project.date       || '';
+
+  document.getElementById('beam-list').innerHTML =
+    project.beams.map(beam => renderBeamCard(beam)).join('');
+
+  document.getElementById('column-list').innerHTML =
+    project.columns.map(col =>
+      renderElemSetupCard(col, 'removeColumn', 'cloneColumn', 'patchColumnDesign')
+    ).join('') || '<p style="padding:12px;color:var(--muted);font-size:13px;">Нема додадени столбови.</p>';
+
+  document.getElementById('slab-list').innerHTML =
+    project.slabs.map(slab =>
+      renderElemSetupCard(slab, 'removeSlab', 'cloneSlab', 'patchSlabDesign')
+    ).join('') || '<p style="padding:12px;color:var(--muted);font-size:13px;">Нема додадени плочи.</p>';
+}
+
+function renderDesignFieldInput(beamId, segId, field, raw) {
+  return `
+  <div class="field">
+    <label class="label" for="dz-${segId}-${field.key}">${esc(field.label)}</label>
+    <input id="dz-${segId}-${field.key}" type="text" class="mono" value="${esc(raw)}" placeholder="${esc(field.ph)}"
+      oninput="onDesignFieldInput(this,'${beamId}','${segId}','${field.key}')"
+      onblur="applyDesignAutoFormat(this,'${beamId}','${segId}','${field.key}','${field.kind}')" />
+  </div>`;
+}
+
+function renderBeamCard(beam) {
+  const segRows = beam.segments.map(seg => {
+    const fields = designFieldsFor(seg.type);
+    const cols = fields.length; // 3 за потпора, 4 за поле
+    const collapsed = setupCollapsedSet.has(seg.id);
+    const summary = buildSetupSegSummary(seg);
+    return `
+    <div class="seg-design-block" id="segdesign-${seg.id}">
+      <div class="seg-design-header" onclick="toggleSetupSegCollapse('${seg.id}')"
+        role="button" tabindex="0" aria-expanded="${!collapsed}"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSetupSegCollapse('${seg.id}');}">
+        <span class="seg-design-chevron" aria-hidden="true">${collapsed?'▸':'▾'}</span>
+        <span class="seg-type-badge ${seg.type}">${esc(typeEyebrowLabel(seg.type))}</span>
+        <span class="seg-design-name">${esc(seg.label)}</span>
+        <span class="seg-design-summary mono" id="segsummary-${seg.id}" style="display:${collapsed?'block':'none'}">${esc(summary)}</span>
+      </div>
+      <div class="seg-design-fields" id="segfields-${seg.id}" style="display:${collapsed?'none':'block'}">
+        <div class="design-grid cols-${cols}">
+          ${fields.map(f => renderDesignFieldInput(beam.id, seg.id, f, seg.design[f.key]||'')).join('')}
+        </div>
+        <div class="design-copy-actions">
+          ${prevSameType(beam, seg) ? `<button class="btn btn-outline btn-sm" onclick="copyDesignFromPrev('${beam.id}','${seg.id}')" title="Ги презема вредностите од претходниот сегмент од ист тип">↑ Од претходна</button>` : ''}
+          ${beam.segments.filter(s => s.type === seg.type).length > 1 ? `<button class="btn btn-outline btn-sm" onclick="applyDesignToAll('${beam.id}','${seg.id}')" title="Ги копира пополнетите вредности во сите сегменти од ист тип во оваа греда">⇉ На сите ${esc(TYPE_PLURAL[seg.type] || '')}</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const isOpen = openBeamDesignSet.has(beam.id);
+
+  return `
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>Греда ${esc(beam.name)}</h2>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--amber);margin-top:2px;">
+          b/d = ${esc(beam.b)}/${esc(beam.d)} см · ${beam.axes.map(esc).join(' – ')}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" id="beamdesign-toggle-${beam.id}" onclick="toggleBeamDesign('${beam.id}')">Проектни вредности ${isOpen?'▴':'▾'}</button>
+        <button class="btn btn-outline btn-sm" onclick="cloneBeam('${beam.id}')" title="Клонирај греда со исто b/d, оски и проектни вредности">⧉ Клонирај</button>
+        <button class="btn btn-danger btn-sm" onclick="removeBeam('${beam.id}')">✕</button>
+      </div>
+    </div>
+    <div class="beam-design-body${isOpen?' open':''}" id="beam-design-${beam.id}">
+      <div class="design-quick-actions">
+        <button class="btn btn-outline btn-sm" onclick="expandAllSetupSegs('${beam.id}')">▾ Отвори сè</button>
+        <button class="btn btn-outline btn-sm" onclick="collapseAllSetupSegs('${beam.id}')">▸ Собери сè</button>
+      </div>
+      ${segRows}
+    </div>
+  </div>`;
+}
+
+/* ── Копирање проектни вредности меѓу сегменти од ист тип ── */
+const TYPE_PLURAL = { support: 'потпори', span: 'полиња', cantilever: 'конзоли' };
+
+function prevSameType(beam, seg) {
+  const i = beam.segments.indexOf(seg);
+  for (let j = i - 1; j >= 0; j--) if (beam.segments[j].type === seg.type) return beam.segments[j];
+  return null;
+}
+
+/* Ги впишува вредностите во моделот и директно во полињата (без целосно прецртување). */
+function writeDesign(seg, values) {
+  designFieldsFor(seg.type).forEach(f => {
+    if (values[f.key] === undefined) return;
+    seg.design[f.key] = values[f.key];
+    const input = document.getElementById(`dz-${seg.id}-${f.key}`);
+    if (input) input.value = values[f.key];
+  });
+  const summary = document.getElementById(`segsummary-${seg.id}`);
+  if (summary) summary.textContent = buildSetupSegSummary(seg);
+}
+
+function copyDesignFromPrev(beamId, segId) {
+  const beam = project.beams.find(b => b.id === beamId); if (!beam) return;
+  const seg = beam.segments.find(s => s.id === segId); if (!seg) return;
+  const prev = prevSameType(beam, seg); if (!prev) return;
+  writeDesign(seg, Object.assign({}, prev.design));
+  save();
+  toast(seg.label + ' ← ' + prev.label);
+}
+
+function applyDesignToAll(beamId, segId) {
+  const beam = project.beams.find(b => b.id === beamId); if (!beam) return;
+  const src = beam.segments.find(s => s.id === segId); if (!src) return;
+  const fields = designFieldsFor(src.type);
+  const values = {};
+  fields.forEach(f => { const v = (src.design[f.key] || '').trim(); if (v) values[f.key] = v; });
+  if (!Object.keys(values).length) { toast('Прво пополни барем едно поле'); return; }
+  const targets = beam.segments.filter(s => s !== src && s.type === src.type);
+  if (!targets.length) { toast('Нема други ' + (TYPE_PLURAL[src.type] || 'сегменти')); return; }
+  // потврда само ако би се пребришала различна, веќе внесена вредност
+  const overwrites = targets.some(t => Object.keys(values).some(k => (t.design[k] || '').trim() && t.design[k].trim() !== values[k]));
+  if (overwrites && !confirm(`Некои ${TYPE_PLURAL[src.type]} веќе имаат различни вредности. Да се пребришат со вредностите од ${src.label}?`)) return;
+  targets.forEach(t => writeDesign(t, values));
+  save();
+  toast(`Применето на ${targets.length} ${TYPE_PLURAL[src.type]}`);
+}
+
+function toggleBeamDesign(id) {
+  if (openBeamDesignSet.has(id)) openBeamDesignSet.delete(id);
+  else openBeamDesignSet.add(id);
+  const isOpen = openBeamDesignSet.has(id);
+  const el = document.getElementById('beam-design-'+id);
+  if (el) el.classList.toggle('open', isOpen);
+  const btn = document.getElementById('beamdesign-toggle-'+id);
+  if (btn) btn.textContent = 'Проектни вредности ' + (isOpen ? '▴' : '▾');
+}
+
+/* ────────────────────────────────────────────────────────────────
+   СПОРЕДБА ПРОЕКТ / ВГРАДЕНО
+   chk.built = { bars:[{n,d,side}] }  или  { zones:[{d,s}] }
+   Разликата не се чува, туку секогаш се пресметува од проектната
+   вредност, за да се усогласи ако проектот се поправи во „Внес“.
+────────────────────────────────────────────────────────────────── */
+
+const BAR_DIAMETERS = [6, 8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 32];
+const barArea = d => Math.PI * d * d / 400; // cm²
+const fmtNum = (v, dec = 2) => v.toFixed(dec).replace('.', ',');
+const fmtSigned = (v, dec = 2) => {
+  const t = fmtNum(Math.abs(v), dec);
+  return /[1-9]/.test(t) ? (v < 0 ? '-' : '+') + t : t;
+};
+const fmtStep = s => String(s).replace('.', ',');
+const designWarning = str => { const i = String(str || '').indexOf('⚠'); return i < 0 ? '' : str.slice(i + 1).trim(); };
+const designCore = str => String(str || '').split('⚠')[0].trim(); // без напомената, таа може да содржи други профили
+
+function parseBars(str) {
+  const out = [];
+  designCore(str).split(';').forEach(part => {
+    const side = /^\s*бочно/i.test(part);
+    for (const m of part.matchAll(/(\d+)\s*[ФØ]\s*(\d+)(?!\d|\s*\/\s*\d)/g))
+      out.push({ n: +m[1], d: +m[2], side });
+  });
+  return out;
+}
+function parseZones(str) {
+  return [...designCore(str).matchAll(/[ФØ]\s*(\d+)\s*\/\s*(\d+(?:[.,]\d+)?)/g)]
+    .map(m => ({ d: +m[1], s: parseFloat(m[2].replace(',', '.')) }));
+}
+/* Познат проект: има читлива вредност или изречно пишува „нема“. */
+function designKnown(str, kind) {
+  const core = designCore(str);
+  if (/^нема$/i.test(core)) return true;
+  return kind === 'zones' ? parseZones(core).length > 0 : parseBars(core).length > 0;
+}
+const zoneName = (i, count) => count === 1 ? 'цела должина' : count === 3 ? ['лева зона', 'средина', 'десна зона'][i] : 'зона ' + (i + 1);
+
+/* Собира исти профили: 2Ф14 + 3Ф14 = 5Ф14 */
+function mergeBars(bars) {
+  const m = new Map();
+  bars.forEach(b => { if (b.n > 0) m.set(b.d, (m.get(b.d) || 0) + b.n); });
+  return [...m].sort((a, b) => b[0] - a[0]).map(([d, n]) => ({ n, d }));
+}
+const barsText = bars => bars.length ? bars.map(b => `${b.n}Ф${b.d}`).join(' + ') : 'нема';
+
+/* → { known, same, less, design, built, diff } */
+function compareBuilt(designStr, built) {
+  if (built.zones) {
+    const des = parseZones(designStr);
+    const bt = built.zones.map(z => `Ф${z.d}/${fmtStep(z.s)}`);
+    const builtTxt = (new Set(bt).size === 1 ? bt[0] : bt.join(' · ')) + ' cm';
+    if (!des.length) return { known: false, same: false, less: false, design: '', built: builtTxt, diff: 'Нема проектна вредност за споредба' };
+    let less = false; const diffs = [];
+    des.forEach((z, i) => {
+      const b = built.zones[i]; if (!b) return;
+      if (b.d === z.d && b.s === z.s) return;
+      const a0 = barArea(z.d) * 100 / z.s, a1 = barArea(b.d) * 100 / b.s;
+      if (a1 < a0 - 1e-9) less = true;
+      diffs.push(`${zoneName(i, des.length)}: Ф${b.d}/${fmtStep(b.s)} наместо Ф${z.d}/${fmtStep(z.s)}, ${fmtSigned(a1 - a0)} cm²/m по сечност (${fmtSigned((a1 / a0 - 1) * 100, 0)}%)`);
+    });
+    return { known: true, same: !diffs.length, less, design: designCore(designStr), built: builtTxt, diff: diffs.join('; ') || 'Нема разлика' };
+  }
+  const known = designKnown(designStr, 'bars');
+  const des = parseBars(designStr);
+  const sideTxt = bars => bars.some(b => b.side) ? '; бочно ' + barsText(mergeBars(bars.filter(b => b.side))) : '';
+  const builtTxt = barsText(mergeBars(built.bars.filter(b => !b.side))) + sideTxt(built.bars);
+  if (!known) return { known, same: false, less: false, design: '', built: builtTxt, diff: 'Нема проектна вредност за споредба' };
+  let less = false; const diffs = [];
+  [false, true].forEach(side => {
+    const D = mergeBars(des.filter(b => !!b.side === side));
+    const B = mergeBars(built.bars.filter(b => !!b.side === side));
+    if (barsText(D) === barsText(B)) return;
+    const a0 = D.reduce((s, b) => s + b.n * barArea(b.d), 0);
+    const a1 = B.reduce((s, b) => s + b.n * barArea(b.d), 0);
+    if (a1 < a0 - 1e-9) less = true;
+    diffs.push(`${side ? 'бочно: ' : ''}${barsText(B)} наместо ${barsText(D)}, ${fmtSigned(a1 - a0)} cm²` +
+      (a0 > 0 ? ` (${fmtSigned((a1 / a0 - 1) * 100, 0)}%)` : ''));
+  });
+  return { known, same: !diffs.length, less, design: designCore(designStr), built: builtTxt, diff: diffs.join('; ') || 'Нема разлика' };
+}
+
+const checkDesignStr = (seg, def) => def.designKey ? (seg.design[def.designKey] || '') : '';
+/* ── Споредба за плочи ──
+   Една насока може да има повеќе вредности: „Ф10/15 (оска 1); Ф10/12.5 (оска 4)“.
+   „+“ значи дека се собираат во исто место: „Q335 + Ф8/15“.
+   chk.built = { slab: { bottomX: [[item, …], …], bottomY: … } }
+   item = { d, s } | { q } | { none:true } */
+const MESH_TYPES = [131, 188, 221, 257, 283, 335, 385, 424, 503, 524, 636, 785];
+const slabItemArea = i => i.none ? 0 : i.q ? i.q / 100 : barArea(i.d) * 100 / i.s; // cm²/m
+const slabItemText = i => i.none ? 'нема' : i.q ? 'Q' + i.q : `Ф${i.d}/${fmtStep(i.s)}`;
+const slabZoneText = z => z.map(slabItemText).join(' + ');
+const slabDir = key => key.slice(-1); // X | Y
+
+function parseSlab(str) {
+  const src = designCore(str), zones = [];
+  const re = /[ФØ]\s*(\d+)\s*\/\s*(\d+(?:[.,]\d+)?)|Q\s*-?\s*(\d{2,4})/gi;
+  let m, end = 0;
+  while ((m = re.exec(src))) {
+    const between = src.slice(end, m.index);
+    const item = m[3] ? { q: +m[3] } : { d: +m[1], s: parseFloat(m[2].replace(',', '.')) };
+    if (zones.length && between.includes('+')) zones[zones.length - 1].items.push(item);
+    else zones.push({ items: [item], label: '' });
+    end = re.lastIndex;
+    const at = /^\s*(?:см|cm)?\s*\(([^)]*)\)/i.exec(src.slice(end));
+    if (at) zones[zones.length - 1].label = at[1].trim();
+  }
+  return zones;
+}
+function slabFieldText(str) {
+  const z = parseSlab(str);
+  return z.length ? z.map(x => slabZoneText(x.items) + (x.label ? ` (${x.label})` : '')).join('; ') : designCore(str);
+}
+const slabDesignText = (seg, def) => def.designKeys.map(k => [k, slabFieldText(seg.design[k])]).filter(x => x[1]).map(([k, t]) => `${slabDir(k)}: ${t}`).join(' | ');
+
+function compareSlab(seg, def, built) {
+  let known = true, less = false; const diffs = [], builtTxt = [];
+  def.designKeys.forEach(key => {
+    const raw = seg.design[key], des = parseSlab(raw), bz = built.slab[key] || [];
+    const zero = /^нема$/i.test(designCore(raw));
+    if (bz.length) builtTxt.push(`${slabDir(key)}: ${bz.map(slabZoneText).join('; ')}`);
+    bz.forEach((b, i) => {
+      const at = slabDir(key) + (des[i] && des[i].label ? ', ' + des[i].label : '');
+      if (!des[i] && !zero) { known = false; diffs.push(`${at}: ${slabZoneText(b)}, нема проектна вредност за споредба`); return; }
+      const D = des[i] ? des[i].items : [];
+      const dt = D.length ? slabZoneText(D) : 'нема';
+      if (dt === slabZoneText(b)) return;
+      const a0 = D.reduce((s, x) => s + slabItemArea(x), 0), a1 = b.reduce((s, x) => s + slabItemArea(x), 0);
+      if (a1 < a0 * 0.995) less = true; // Q335 = Ф8/15, разликата е само од заокружување
+      diffs.push(`${at}: ${slabZoneText(b)} наместо ${dt}, ${fmtSigned(a1 - a0)} cm²/m` + (a0 > 0 ? ` (${fmtSigned((a1 / a0 - 1) * 100, 0)}%)` : ''));
+    });
+  });
+  return { known, less, same: !diffs.length, design: slabDesignText(seg, def), built: builtTxt.join(' | '), diff: diffs.join('; ') || 'Нема разлика' };
+}
+const compareFor = (seg, def, built) => built.slab ? compareSlab(seg, def, built) : compareBuilt(checkDesignStr(seg, def), built);
+const reportDesign = (seg, def) => def.designKeys ? slabDesignText(seg, def) : designCore(checkDesignStr(seg, def));
+
+/* „8 12.5“ → „Ф8/12.5 cm“, „q-335“ → „Q335“, „10/15; 10/12.5“ → „Ф10/15; Ф10/12.5 cm“ */
+function autoFormatSlab(val) {
+  if (/[⚠]/.test(val)) return val;
+  let bars = false;
+  const parts = val.replace(/\s*(см|cm)\s*$/i, '').split(/(\s*[;+]\s*)/).map(p => {
+    const sep = /^\s*([;+])\s*$/.exec(p);
+    if (sep) return sep[1] === ';' ? '; ' : ' + ';
+    let m = /^\s*Q\s*-?\s*(\d{2,4})\s*(\([^)]*\))?\s*$/i.exec(p);
+    if (m) return `Q${m[1]}${m[2] ? ' ' + m[2] : ''}`;
+    m = /^\s*[ФØ]?\s*(\d+)\s*[\s\/\-_]\s*(\d+(?:[.,]\d+)?)\s*(?:см|cm)?\s*(\([^)]*\))?\s*$/i.exec(p);
+    if (m) { bars = true; return `Ф${m[1]}/${m[2].replace(',', '.')}${m[3] ? ' ' + m[3] : ''}`; }
+    return null;
+  });
+  if (parts.includes(null)) return val; // непознат запис останува како што е внесен
+  const out = parts.join('');
+  return bars && !out.endsWith(')') ? out + ' cm' : out;
+}
+
+function checkComparison(seg, def, chk) {
+  return chk.built ? compareFor(seg, def, chk.built) : null;
+}
+const isAccepted = chk => chk.status === 1 && !!chk.accepted;
+
+/* ────────────────────────────────────────────────────────────────
+   БРЗ ПРЕГЛЕД НА ГРЕДИ И ПЛОЧИ
+   Една картичка по греда или плоча, со неколку групи. Групите ги пополнуваат истите
+   контролни точки како деталниот преглед, па двата секогаш се совпаѓаат.
+   „Во ред“ никогаш не брише веќе запишан дефект.
+────────────────────────────────────────────────────────────────── */
+
+const QUICK_GROUPS = [
+  { key: 'bottom',   label: 'Долна арматура', kind: 'bars',  checks: ['f_bottom', 'ct_bottom'] },
+  { key: 'top',      label: 'Горна арматура', kind: 'bars',  checks: ['s_top', 's_riders', 'f_top', 'ct_top'] },
+  { key: 'stirrups', label: 'Узенгии',        kind: 'zones', checks: ['s_stirrups', 'f_stirrups', 'ct_stirrups'] },
+  { key: 'other',    label: 'Останато',       kind: null,    checks: ['s_anchor', 's_spacing', 'f_lap', 'f_spacers', 'f_clean', 'ct_anchor', 'ct_end', 'ct_cover'],
+    hint: 'закотвување, преклопи, растојание меѓу шипки, заштитен слој, чиста оплата' },
+];
+const QUICK_SLAB_GROUPS = [
+  { key: 'bottom', label: 'Долна арматура', kind: 'slab', checks: ['sl_bottom'] },
+  { key: 'top',    label: 'Горна арматура', kind: 'slab', checks: ['sl_top'] },
+  { key: 'other',  label: 'Останато',       kind: null,   checks: ['sl_chairs', 'sl_openings', 'sl_edges', 'sl_clean'],
+    hint: 'столчиња, отвори, слободни рабови, чиста оплата и дистанцери' },
+];
+const quickWrap = s => ({ id: s.id, name: s.name, span: s.span, d: s.d, segments: [s], slab: true });
+const quickElems = () => activeModule === 'slab' ? project.slabs.map(quickWrap) : project.beams;
+const quickGroups = el => el.slab ? QUICK_SLAB_GROUPS : QUICK_GROUPS;
+const quickActive = () => quickMode && activeModule !== 'column';
+const QUICK_MODE_KEY = 'armatura-brz:quick';
+
+let quickMode = (() => { try { return localStorage.getItem(QUICK_MODE_KEY) !== '0'; } catch { return true; } })();
+let quickFilter = 'all';   // 'all' | 'todo' | 'bad'
+let quickSearch = '';
+let quickOpenId = null;    // отворена греда
+let quickForm = null;      // { beamId, group, segId, key, built, note }
+
+const quickBeam = id => project.beams.find(b => b.id === id) || project.slabs.filter(s => s.id === id).map(quickWrap)[0];
+function quickTargets(beam, group) {
+  return beam.segments.flatMap(seg => checksFor(seg.type).filter(d => group.checks.includes(d.key)).map(def => ({ seg, def })));
+}
+function quickGroupState(beam, group) {
+  const st = quickTargets(beam, group).map(t => getCheck(t.seg, t.def.key).status);
+  return st.includes(2) ? 'bad' : st.every(s => s === 1) ? 'ok' : st.some(s => s === 1) ? 'part' : 'none';
+}
+function quickBeamState(beam) {
+  const st = beamStats(beam);
+  return st.defects ? 'bad' : st.done === st.total ? 'ok' : st.done ? 'part' : 'none';
+}
+function quickTotals() {
+  const els = quickElems(), t = { total: els.length, done: 0, bad: 0 };
+  els.forEach(b => { const s = beamStats(b); if (s.done === s.total) t.done++; if (s.defects) t.bad++; });
+  return t;
+}
+/* Потпис на арматурата, за да се види колку греди се исти. */
+const beamSignature = b => JSON.stringify([b.b, b.d, b.segments.map(s => [s.type, s.design])]);
+
+function setQuickMode(on) {
+  quickMode = on;
+  quickForm = null;
+  defectOnlyMode = false;
+  try { localStorage.setItem(QUICK_MODE_KEY, on ? '1' : '0'); } catch {}
+  renderSite();
+}
+function openDetailed(id) {
+  if (activeModule === 'beam') { activeBeamId = id; setQuickMode(false); window.scrollTo(0, 0); return; }
+  setQuickMode(false);
+  const el = document.getElementById('seg-' + id);
+  if (el) el.scrollIntoView({ block: 'start' });
+}
+
+function renderModeBar() {
+  document.getElementById('quick-bar').innerHTML = `
+    <div class="seg-control">
+      <button class="${quickMode ? 'active' : ''}" aria-pressed="${quickMode}" onclick="setQuickMode(true)">Брз преглед</button>
+      <button class="${quickMode ? '' : 'active'}" aria-pressed="${!quickMode}" onclick="setQuickMode(false)">Детално</button>
+    </div>
+    ${quickMode ? `<div class="q-tools">
+      <input type="search" placeholder="Барај" aria-label="Барај по ознака" value="${esc(quickSearch)}" oninput="quickSearch=this.value;renderQuickList()" />
+      <button id="q-f-all" onclick="setQuickFilter('all')">Сите</button>
+      <button id="q-f-todo" onclick="setQuickFilter('todo')">Останати</button>
+      <button id="q-f-bad" onclick="setQuickFilter('bad')">Дефекти</button>
+    </div>` : ''}`;
+}
+function setQuickFilter(f) { quickFilter = f; renderQuickList(); }
+
+function updateQuickProgress() {
+  const t = quickTotals();
+  document.getElementById('beam-progress').innerHTML = `
+    <div class="progress-meta"><span>Прегледани ${activeModule === 'slab' ? 'плочи' : 'греди'} ${t.done}/${t.total}</span>
+      <span class="${t.bad ? 'has-defects' : ''}">${t.bad ? 'со дефект: ' + t.bad : 'без дефекти'}</span></div>
+    <div class="progress-bar"><div class="progress-fill ${t.bad ? 'bad' : 'ok'}" style="width:${t.total ? t.done / t.total * 100 : 0}%"></div></div>`;
+}
+
+function renderQuick() {
+  renderModeBar();
+  renderQuickList();
+  updateStickyOffsets();
+}
+function renderQuickList() {
+  ['all', 'todo', 'bad'].forEach(f => document.getElementById('q-f-' + f).classList.toggle('active', f === quickFilter));
+  updateQuickProgress();
+  updateHeaderPct();
+  const q = quickSearch.trim().toLowerCase();
+  const els = quickElems(), isSlab = activeModule === 'slab';
+  const list = els.filter(b => {
+    if (q && !(b.name + ' ' + (b.span || '')).toLowerCase().includes(q)) return false;
+    if (b.id === quickOpenId) return true; // отворената греда не исчезнува додека се работи на неа
+    const s = beamStats(b);
+    return quickFilter === 'todo' ? s.done < s.total : quickFilter === 'bad' ? s.defects > 0 : true;
+  });
+  const same = {};
+  els.forEach(b => { const k = beamSignature(b); same[k] = (same[k] || 0) + 1; });
+  document.getElementById(isSlab ? 'elem-list-wrap' : 'seg-list').innerHTML = (isSlab ? '<div style="padding:14px 14px 0">' : '') + (list.length
+    ? list.map(b => renderQuickCard(b, same[beamSignature(b)])).join('')
+    : `<div class="empty-state">${els.length ? `Нема ${isSlab ? 'плочи' : 'греди'} за овој избор.` : isSlab ? 'Нема плочи. Додади плоча или вчитај JSON во „Внес“.' : 'Нема греди. Додади греда или вчитај JSON во „Внес“.'}</div>`) + (isSlab ? '</div>' : '');
+}
+function refreshQuickCard(beamId) {
+  const el = document.getElementById('q-' + beamId), beam = quickBeam(beamId);
+  if (el && beam) {
+    const k = beamSignature(beam);
+    el.outerHTML = renderQuickCard(beam, quickElems().filter(b => beamSignature(b) === k).length);
+  }
+  updateQuickProgress();
+  updateHeaderPct();
+}
+
+/* Кратка вредност: само профилите, без должини и позиции. */
+function shortDesign(str, kind) {
+  if (kind === 'zones') { const z = parseZones(str).map(x => `Ф${x.d}/${fmtStep(x.s)}`); return z.length ? z.join(' · ') : designCore(str); }
+  const bars = parseBars(str);
+  if (!bars.length) return designCore(str);
+  const main = bars.filter(b => !b.side), side = bars.filter(b => b.side);
+  return main.map(b => `${b.n}Ф${b.d}`).join(' + ') + (side.length ? '; бочно ' + side.map(b => `${b.n}Ф${b.d}`).join(' + ') : '');
+}
+/* Исти вредности се собираат: „Ry1, Ry2: 3Ф14“ */
+function quickValues(beam, group) {
+  if (!group.kind) return `<div class="q-val"><span>${group.hint}</span></div>`;
+  if (group.kind === 'slab') {
+    const seg = beam.segments[0], def = checksFor('slab').find(d => d.key === group.checks[0]);
+    return def.designKeys.map(k => {
+      const z = parseSlab(seg.design[k]);
+      const v = z.length ? z.map(x => esc(slabZoneText(x.items)) + (x.label ? ` <span>${esc(x.label)}</span>` : '')).join('<br>') : esc(designCore(seg.design[k])) || 'нема внесено';
+      return `<div class="q-val" style="display:flex;gap:8px"><span style="flex:none">${slabDir(k)}:</span><div>${v}</div></div>` +
+      (designWarning(seg.design[k]) ? `<div class="q-warn">⚠ ${esc(designWarning(seg.design[k]))}</div>` : '');
+    }).join('');
+  }
+  const titles = { s_top: 'Потпори', s_riders: 'Јавачи', f_top: 'Полиња', ct_top: 'Конзоли', ct_bottom: 'Конзоли', s_stirrups: 'Потпори', ct_stirrups: 'Конзоли', f_bottom: 'Полиња', f_stirrups: 'Полиња' };
+  const warns = [];
+  const lines = group.checks.map(key => {
+    const m = new Map();
+    quickTargets(beam, group).filter(t => t.def.key === key).forEach(({ seg, def }) => {
+      const raw = checkDesignStr(seg, def);
+      if (designWarning(raw)) warns.push(`${seg.short}: ${designWarning(raw)}`);
+      const v = shortDesign(raw, group.kind) || 'нема внесено';
+      m.set(v, [...(m.get(v) || []), seg.short]);
+    });
+    if (!m.size) return '';
+    const vals = [...m].map(([v, at]) => m.size === 1 ? esc(v) : `${esc(v)} <span>(${esc(at.join(', '))})</span>`).join(', ');
+    return `<div class="q-val"><span>${titles[key]}:</span> ${vals}</div>`;
+  }).join('');
+  return lines + warns.map(w => `<div class="q-warn">⚠ ${esc(w)}</div>`).join('');
+}
+
+function renderQuickCard(beam, sameCount) {
+  const st = beamStats(beam), state = quickBeamState(beam), open = beam.id === quickOpenId;
+  const firstOf = (g, type) => { const t = quickTargets(beam, g).find(x => x.seg.type === type && checkDesignStr(x.seg, x.def)); return t ? shortDesign(checkDesignStr(t.seg, t.def), g.kind) : ''; };
+  const slabSum = keys => [...new Set(keys.flatMap(k => parseSlab(beam.segments[0].design[k]).map(z => slabZoneText(z.items))))].join(', ');
+  const sum = (beam.slab ? [['Д', slabSum(['bottomX', 'bottomY'])], ['Г', slabSum(['topX', 'topY'])]]
+    : [['Д', firstOf(QUICK_GROUPS[0], 'span')], ['Г', firstOf(QUICK_GROUPS[1], 'support')], ['У', firstOf(QUICK_GROUPS[2], 'span')]])
+    .filter(x => x[1]).map(x => x.join(' ')).join(' | ');
+  const stateTxt = state === 'ok' ? '✓ Прегледана, во ред'
+    : state === 'bad' ? `✕ Дефекти: ${st.defects}` + (st.done < st.total ? ' · прегледот не е завршен' : ' · прегледана')
+    : state === 'part' ? `Делумно ${st.done}/${st.total}` : 'Непрегледана';
+  const complete = st.done === st.total;
+  return `
+  <div class="q-card ${state}" id="q-${beam.id}">
+    <div class="q-head">
+      <button class="q-open" onclick="toggleQuickCard('${beam.id}')" aria-expanded="${open}">
+        <div class="q-name">${open ? '▾' : '▸'} ${esc(beam.name)} <span class="q-dim">${beam.slab ? (beam.span ? esc(beam.span) + ' · ' : '') + 'd=' + esc(beam.d) : esc(beam.b) + '/' + esc(beam.d)} cm${sameCount > 1 ? ' · исти: ' + sameCount : ''}</span></div>
+        ${open ? '' : `<div class="q-sum">${esc(sum)}</div>`}
+        <div class="q-state">${stateTxt}</div>
+      </button>
+      ${complete ? `<div class="q-all done" style="display:flex;align-items:center;justify-content:center;text-align:center">✓ Готово</div>`
+        : `<button class="q-all" onclick="quickAllOk('${beam.id}')">✓ ${st.defects ? 'Останатото во ред' : beam.slab ? 'Цела плоча во ред' : 'Цела греда во ред'}</button>`}
+    </div>
+    ${open ? quickGroups(beam).map(g => renderQuickRow(beam, g)).join('') + `
+      <div class="q-row"><button class="btn btn-outline btn-sm" onclick="openDetailed('${beam.id}')">Детален преглед</button></div>` : ''}
+  </div>`;
+}
+
+function renderQuickRow(beam, group) {
+  const state = quickGroupState(beam, group);
+  const finds = quickTargets(beam, group).filter(({ seg, def }) => { const c = getCheck(seg, def.key); return c.status === 2 || isAccepted(c); });
+  const formOpen = quickForm && quickForm.beamId === beam.id && quickForm.group === group.key;
+  return `
+  <div class="q-row ${state}">
+    <div class="q-row-top">
+      <div class="q-row-text"><div class="q-row-title">${group.label}</div>${quickValues(beam, group)}</div>
+      <div class="status-toggle" role="group" aria-label="${group.label}">
+        <button class="st-btn${state === 'ok' ? ' active-ok' : ''}" aria-label="Во ред" aria-pressed="${state === 'ok'}" onclick="quickGroupOk('${beam.id}','${group.key}')">✓</button>
+        <button class="st-btn${state === 'bad' ? ' active-bad' : ''}" aria-label="Внеси отстапување" aria-pressed="${state === 'bad'}" onclick="openQuickForm('${beam.id}','${group.key}')">✕</button>
+      </div>
+    </div>
+    ${finds.map(t => renderQuickFinding(beam, group, t)).join('')}
+    ${formOpen ? `<div class="q-form" id="q-form">${renderQuickForm()}</div>` : ''}
+  </div>`;
+}
+
+function renderQuickFinding(beam, group, { seg, def }) {
+  const chk = getCheck(seg, def.key), cmp = checkComparison(seg, def, chk), acc = isAccepted(chk);
+  const a = `'${beam.id}','${seg.id}','${def.key}'`;
+  return `
+  <div class="q-find${acc ? ' accepted' : ''}">
+    <strong>${acc ? '✓ Прифатено отстапување' : '✕ Дефект'} · ${esc(seg.label)}</strong><br>${esc(def.label)}
+    ${cmp ? `<div class="q-diff${cmp.less ? ' less' : ''}">${esc(cmp.diff)}</div>` : ''}
+    ${chk.note ? `<div>${esc(chk.note)}</div>` : ''}
+    <div class="q-actions">
+      <button class="check-action-btn" onclick="openQuickForm('${beam.id}','${group.key}','${seg.id}','${def.key}')">Измени</button>
+      <button class="check-action-btn" id="photobtn-${seg.id}-${def.key}" onclick="document.getElementById('fileinp-${seg.id}-${def.key}').click()">📷 Фото <span>${chk.photos.length ? '(' + chk.photos.length + ')' : ''}</span></button>
+      ${acc ? '' : `<button class="check-action-btn" onclick="quickFixed(${a})">✓ Отстранет</button>`}
+      <button class="check-action-btn" onclick="quickDeleteFinding(${a})">Избриши</button>
+      <input type="file" id="fileinp-${seg.id}-${def.key}" accept="image/*" capture="environment" multiple style="display:none" onchange="addPhotos(${a},this.files);this.value=''" />
+    </div>
+    <div class="photo-strip" id="${photoWrapId(seg.id, def.key)}">${renderPhotoStrip(beam.id, seg.id, def.key, chk.photos)}</div>
+  </div>`;
+}
+
+function toggleQuickCard(id) {
+  const prev = quickOpenId;
+  quickOpenId = prev === id ? null : id;
+  if (activeModule === 'beam') activeBeamId = id;
+  quickForm = null;
+  if (prev && prev !== id) refreshQuickCard(prev);
+  refreshQuickCard(id);
+  if (quickOpenId) document.getElementById('q-' + id).scrollIntoView({ block: 'start' });
+}
+
+/* Ги означува како во ред само непрегледаните точки; дефектите остануваат. */
+function quickMarkOk(beam, targets, msg) {
+  const before = beam.segments.map(s => [s.id, JSON.stringify(s.checks)]);
+  let n = 0;
+  targets.forEach(({ seg, def }) => {
+    const ex = getCheck(seg, def.key);
+    if (ex.status !== 0) return;
+    seg.checks[def.key] = Object.assign({}, ex, { status: 1 });
+    n++;
+  });
+  if (!n) return false;
+  quickForm = null;
+  save();
+  refreshQuickCard(beam.id);
+  toast(msg, { label: 'Врати', duration: 5000, onClick: () => {
+    before.forEach(([id, json]) => { const s = findSegLike(beam.id, id); if (s) s.checks = JSON.parse(json); });
+    save();
+    refreshQuickCard(beam.id);
+  } });
+  return true;
+}
+function quickAllOk(beamId) {
+  const beam = quickBeam(beamId); if (!beam) return;
+  quickMarkOk(beam, quickGroups(beam).flatMap(g => quickTargets(beam, g)), `${beam.name}: ${beamStats(beam).defects ? 'останатото е' : 'сè е'} во ред`);
+}
+function quickGroupOk(beamId, groupKey) {
+  const beam = quickBeam(beamId); if (!beam) return;
+  const group = quickGroups(beam).find(g => g.key === groupKey);
+  if (!quickMarkOk(beam, quickTargets(beam, group), group.label + ': во ред') && quickGroupState(beam, group) === 'bad')
+    toast('Има запишан дефект. Кога ќе се поправи, избери „Отстранет“');
+}
+
+/* ── Внес на отстапување ── */
+function openQuickForm(beamId, groupKey, segId, key) {
+  if (quickForm && !segId && quickForm.beamId === beamId && quickForm.group === groupKey) quickForm = null;
+  else {
+    quickForm = { beamId, group: groupKey, segId: null, key: null, built: null, note: '' };
+    const el = quickBeam(beamId);
+    if (segId) quickPick(segId, key, true);
+    else if (el.slab) quickPick(el.id, null, true); // плочата е еден елемент, нема избор на место
+  }
+  refreshQuickCard(beamId);
+  const f = document.getElementById('q-form');
+  if (f) f.scrollIntoView({ block: 'nearest' });
+}
+function quickPick(segId, key, silent) {
+  const f = quickForm, beam = quickBeam(f.beamId), group = quickGroups(beam).find(g => g.key === f.group);
+  const opts = quickTargets(beam, group).filter(t => t.seg.id === segId);
+  // на потпора најчесто се проверуваат јавачите, ако ги има во проектот
+  const t = opts.find(o => o.def.key === key)
+    || opts.find(o => o.def.key === 's_riders' && parseBars(checkDesignStr(o.seg, o.def)).length) || opts[0];
+  const chk = getCheck(t.seg, t.def.key), des = checkDesignStr(t.seg, t.def);
+  f.segId = segId; f.key = t.def.key; f.note = chk.note || '';
+  const slabBuilt = () => ({ slab: Object.fromEntries(t.def.designKeys.map(k => [k, parseSlab(t.seg.design[k]).map(z => z.items)])) });
+  f.built = !group.kind ? null
+    : chk.built ? JSON.parse(JSON.stringify(chk.built))
+    : group.kind === 'slab' ? slabBuilt()
+    : group.kind === 'zones' ? { zones: parseZones(des).length ? parseZones(des) : [{ d: 8, s: 10 }] }
+    : { bars: parseBars(des) };
+  if (!silent) refreshQuickForm();
+}
+function refreshQuickForm() { const el = document.getElementById('q-form'); if (el) el.innerHTML = renderQuickForm(); }
+
+function renderQuickForm() {
+  const f = quickForm, beam = quickBeam(f.beamId), group = quickGroups(beam).find(g => g.key === f.group);
+  const targets = quickTargets(beam, group);
+  const segs = [...new Set(targets.map(t => t.seg))];
+  const bad = t => getCheck(t.seg, t.def.key).status === 2;
+  let html = beam.slab ? '' : `<div class="q-form-lbl">Каде е отстапувањето?</div><div class="q-chips">${segs.map(s =>
+    `<button class="${s.id === f.segId ? 'active' : targets.some(t => t.seg === s && bad(t)) ? 'has' : ''}" onclick="quickPick('${s.id}')">${esc(s.short)}</button>`).join('')}</div>`;
+  const cancel = `<button class="btn btn-outline btn-sm" onclick="closeQuickForm()">Откажи</button>`;
+  if (!f.segId) return html + `<div class="q-actions">${cancel}</div>`;
+  const opts = targets.filter(t => t.seg.id === f.segId), cur = opts.find(o => o.def.key === f.key);
+  if (opts.length > 1) html += `<div class="q-form-lbl">Што не е во ред?</div><div class="q-chips">${opts.map(o =>
+    `<button class="${o === cur ? 'active' : bad(o) ? 'has' : ''}" style="font-family:inherit;padding:6px 10px;text-align:left" onclick="quickPick('${f.segId}','${o.def.key}')">${esc(o.def.label)}</button>`).join('')}</div>`;
+  if (group.kind) {
+    const des = checkDesignStr(cur.seg, cur.def);
+    html += group.kind === 'slab' ? renderSlabBuilt(cur.seg, cur.def) : `<div class="q-form-lbl">Проект</div><div class="q-val">${esc(designCore(des)) || 'нема внесено'}</div>
+      ${designWarning(des) ? `<div class="q-warn">⚠ ${esc(designWarning(des))}</div>` : ''}<div class="q-form-lbl">Вградено</div>`;
+    const dia = (i, d) => { const all = BAR_DIAMETERS.includes(d) ? BAR_DIAMETERS : [...BAR_DIAMETERS, d];
+      return `<select aria-label="Профил" onchange="quickSet(${i},'d',+this.value)">${all.map(x => `<option value="${x}"${x === d ? ' selected' : ''}>Ф${x}</option>`).join('')}</select>`; };
+    html += f.built.slab ? '' : f.built.zones
+      ? f.built.zones.map((z, i, arr) => `<div class="q-bar"><small>${zoneName(i, arr.length)}</small>${dia(i, z.d)} /
+          <button onclick="quickStep(${i},'s',-1)" aria-label="Помало растојание">-</button>
+          <input inputmode="decimal" aria-label="Растојание во cm" value="${fmtStep(z.s)}" onchange="quickSet(${i},'s',this.value)" />
+          <button onclick="quickStep(${i},'s',1)" aria-label="Поголемо растојание">+</button> cm</div>`).join('')
+      : f.built.bars.map((b, i) => `<div class="q-bar">${b.side ? '<small>бочно</small>' : ''}
+          <button onclick="quickStep(${i},'n',-1)" aria-label="Помалку шипки">-</button>
+          <input inputmode="numeric" aria-label="Број на шипки" value="${b.n}" onchange="quickSet(${i},'n',this.value)" />
+          <button onclick="quickStep(${i},'n',1)" aria-label="Повеќе шипки">+</button>${dia(i, b.d)}</div>`).join('')
+        + `<button class="check-action-btn" onclick="quickAddBar()">+ Друг профил</button>`;
+    const cmp = compareFor(cur.seg, cur.def, f.built);
+    html += `<div class="q-diff${cmp.less ? ' less' : ''}" id="q-diff" aria-live="polite">${esc(cmp.diff)}</div>`;
+    html += quickNoteHtml();
+    html += `<div class="q-actions"><button class="btn btn-danger btn-sm" onclick="saveQuickForm(false)">✕ Запиши дефект</button>
+      ${cmp.known && !cmp.less && !cmp.same ? `<button class="btn btn-outline btn-sm" onclick="saveQuickForm(true)">✓ Прифати отстапување</button>` : ''}${cancel}</div>`;
+  } else {
+    html += quickNoteHtml() + `<div class="q-actions"><button class="btn btn-danger btn-sm" onclick="saveQuickForm(false)">✕ Запиши дефект</button>${cancel}</div>`;
+  }
+  return html;
+}
+function quickNoteHtml() {
+  return `<div class="q-form-lbl">Забелешка</div><textarea class="note-area" style="margin-top:0;min-height:56px" aria-label="Забелешка" oninput="quickForm.note=this.value">${esc(quickForm.note)}</textarea>`;
+}
+/* ── Внес на вградено кај плочи ── */
+function renderSlabBuilt(seg, def) {
+  const f = quickForm;
+  return def.designKeys.map(key => {
+    const des = parseSlab(seg.design[key]), zones = f.built.slab[key], warn = designWarning(seg.design[key]);
+    const rows = zones.map((z, zi) => {
+      const items = z.map((it, ii) => {
+        const a = `'${key}',${zi},${ii}`;
+        const cur = it.none ? '0' : it.q ? 'q' + it.q : 'd' + it.d;
+        const ds = it.d && !BAR_DIAMETERS.includes(it.d) ? [...BAR_DIAMETERS, it.d] : BAR_DIAMETERS;
+        const qs = it.q && !MESH_TYPES.includes(it.q) ? [...MESH_TYPES, it.q] : MESH_TYPES;
+        const opt = (v, t) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`;
+        return `<div class="q-bar">${ii ? '<small>додатно на исто место</small>' : ''}
+          <select aria-label="Профил или мрежа, насока ${slabDir(key)}" onchange="quickSlabType(${a},this.value)">
+            <optgroup label="Шипки">${ds.map(d => opt('d' + d, 'Ф' + d)).join('')}</optgroup>
+            <optgroup label="Мрежи">${qs.map(q => opt('q' + q, 'Q' + q)).join('')}</optgroup>${opt('0', 'нема')}</select>
+          ${it.d ? `/ <button onclick="quickSlabStep(${a},-1)" aria-label="Помало растојание">-</button>
+          <input inputmode="decimal" aria-label="Растојание во cm" value="${fmtStep(it.s)}" onchange="quickSlabSpacing(${a},this.value)" />
+          <button onclick="quickSlabStep(${a},1)" aria-label="Поголемо растојание">+</button> cm` : ''}</div>`;
+      }).join('');
+      const d = des[zi];
+      return `<div class="q-val" style="margin:6px 0"><span>${d ? 'проект:' : 'без проектна вредност'}</span> ${d ? esc(slabZoneText(d.items) + (d.label ? ` (${d.label})` : '')) : ''}</div>${items}
+        <button class="check-action-btn" onclick="quickSlabAdd('${key}',${zi})">+ Додатна арматура</button>`;
+    }).join('');
+    return `<div class="q-form-lbl">Вградено, насока ${slabDir(key)}</div>${warn ? `<div class="q-warn">⚠ ${esc(warn)}</div>` : ''}
+      ${rows || `<button class="check-action-btn" onclick="quickSlabNew('${key}')">+ Внеси за ${slabDir(key)}</button>`}`;
+  }).join('');
+}
+function quickSlabType(key, zi, ii, v) {
+  const slab = quickForm.built.slab, old = slab[key][zi][ii];
+  const make = prev => v === '0' ? { none: true } : v[0] === 'q' ? { q: +v.slice(1) } : { d: +v.slice(1), s: prev.s || 15 };
+  slab[key][zi][ii] = make(old);
+  // мрежата е иста во двете насоки, па промената важи и за другата
+  if (old.q) Object.keys(slab).filter(k => k !== key).forEach(k => {
+    const o = slab[k][zi] && slab[k][zi][ii];
+    if (o && o.q === old.q) slab[k][zi][ii] = make(o);
+  });
+  refreshQuickForm();
+}
+function quickSlabSpacing(key, zi, ii, raw) {
+  const v = parseFloat(String(raw).replace(',', '.'));
+  if (v >= 1 && v <= 100) quickForm.built.slab[key][zi][ii].s = v; else toast('Неисправна вредност');
+  refreshQuickForm();
+}
+function quickSlabStep(key, zi, ii, delta) { quickSlabSpacing(key, zi, ii, Math.min(100, Math.max(1, quickForm.built.slab[key][zi][ii].s + delta))); }
+function quickSlabAdd(key, zi) { quickForm.built.slab[key][zi].push({ d: 8, s: 15 }); refreshQuickForm(); }
+function quickSlabNew(key) { quickForm.built.slab[key].push([{ d: 8, s: 15 }]); refreshQuickForm(); }
+
+function closeQuickForm() { const id = quickForm.beamId; quickForm = null; refreshQuickCard(id); }
+
+const quickItems = () => quickForm.built.zones || quickForm.built.bars;
+function quickSet(i, field, raw) {
+  const v = typeof raw === 'number' ? raw : parseFloat(String(raw).replace(',', '.'));
+  const valid = field === 'n' ? Number.isInteger(v) && v >= 0 && v <= 99 : field === 's' ? v >= 1 && v <= 100 : v > 0;
+  if (valid) quickItems()[i][field] = v; else toast('Неисправна вредност');
+  refreshQuickForm();
+}
+function quickStep(i, field, delta) { quickSet(i, field, Math.min(field === 'n' ? 99 : 100, Math.max(field === 'n' ? 0 : 1, quickItems()[i][field] + delta))); }
+function quickAddBar() {
+  const main = quickForm.built.bars.filter(b => !b.side);
+  quickForm.built.bars.push({ n: 1, d: main.length ? main[main.length - 1].d : 14, side: false });
+  refreshQuickForm();
+}
+
+function saveQuickForm(accept) {
+  const f = quickForm, seg = findSegLike(f.beamId, f.segId);
+  const def = checksFor(seg.type).find(d => d.key === f.key);
+  const cmp = f.built ? compareFor(seg, def, f.built) : null;
+  const note = f.note.trim();
+  // дефект без разлика и без забелешка подоцна не може да се толкува
+  if (!accept && !note && (!cmp || cmp.same)) { toast(cmp ? 'Внеси што е вградено или забелешка' : 'Внеси забелешка'); return; }
+  const ex = getCheck(seg, f.key);
+  const patch = { status: accept ? 1 : 2, note, accepted: accept, built: cmp && !cmp.same ? f.built : null };
+  const next = Object.assign({}, ex, withDefectHistory(ex, patch));
+  if (accept) { next.wasDefect = false; next.fixedAt = null; } // прифатено, не е отстранет дефект
+  seg.checks[f.key] = next;
+  quickForm = null;
+  save();
+  refreshQuickCard(f.beamId);
+  toast(accept ? 'Отстапувањето е прифатено' : 'Дефектот е запишан');
+}
+function quickFixed(beamId, segId, key) {
+  const seg = findSegLike(beamId, segId); if (!seg) return;
+  const ex = getCheck(seg, key);
+  // секогаш се бележи како отстранет; погрешен внес се трга со „Избриши“
+  seg.checks[key] = Object.assign({}, ex, { status: 1, accepted: false, wasDefect: true, fixedAt: nowStamp() });
+  quickForm = null;
+  save();
+  refreshQuickCard(beamId);
+  toast('Означено како отстранет дефект');
+}
+function quickDeleteFinding(beamId, segId, key) {
+  if (!confirm('Избриши го наодот заедно со забелешката и фотографиите?\nТочката ќе биде непрегледана.')) return;
+  const seg = findSegLike(beamId, segId); if (!seg) return;
+  getCheck(seg, key).photos.forEach(finalizePhotoDelete);
+  delete seg.checks[key];
+  quickForm = null;
+  save();
+  refreshQuickCard(beamId);
+}
+
+/* ────────────────────────────────────────────────────────────────
+   RENDER: REPORT
+────────────────────────────────────────────────────────────────── */
+
+let reportShort = null; // null = според режимот на терен
+function setReportShort(v) { reportShort = v; renderReport(); }
+
+/* Во записникот: единици на латиница и кратки црти. */
+function reportText(html) {
+  return html.replace(/(\d)\s*см(?![а-шѓќљњџѕј])/gi, '$1 cm').replace(/(\d)\s*м(?![а-шѓќљњџѕј])/gi, '$1 m').replace(/[–—−]/g, '-');
+}
+
+async function renderReport() {
+  const short = reportShort === null ? quickMode : reportShort;
+  // Собери наоди по модул
+  function collectRows(items, groupName) {
+    const rows = [];
+    items.forEach(seg => {
+      const isSeg = !!seg.segments; // beam
+      if (isSeg) {
+        seg.segments.forEach(s => {
+          checksFor(s.type).forEach(def => {
+            const chk = getCheck(s, def.key);
+            if (chk.status === 0 && !chk.note) return;
+            rows.push({ group: groupName, parent: seg, seg: s, def, chk });
+          });
+        });
+      } else {
+        checksFor(seg.type).forEach(def => {
+          const chk = getCheck(seg, def.key);
+          if (chk.status === 0 && !chk.note) return;
+          rows.push({ group: groupName, parent: null, seg, def, chk });
+        });
+      }
+    });
+    return rows;
+  }
+
+  const beamRows  = collectRows(project.beams, 'beam');
+  const colRows   = collectRows(project.columns, 'column');
+  const slabRows  = collectRows(project.slabs, 'slab');
+  const allRows   = [...beamRows, ...colRows, ...slabRows];
+  const defects   = allRows.filter(r => r.chk.status === 2);
+  defects.forEach((r, i) => { r.no = 'D' + (i + 1); }); // нумерација за упатување на дефектите
+  const fixedRows = allRows.filter(r => r.chk.status === 1 && r.chk.wasDefect && r.chk.fixedAt);
+  const photoRows = defects.filter(r => r.chk.photos.length);
+  const st        = totalStats(project);
+
+  // Целосна ознака на елементот — со гредата, бидејќи „Поле RyA–RyB" постои кај повеќе греди
+  const elemLabel = r => r.parent ? `Греда ${r.parent.name} · ${r.seg.label}` : r.seg.label;
+
+  // Вчитај фотографии
+  const photoUrls = {};
+  const allIds = [];
+  photoRows.forEach(r => r.chk.photos.forEach(id => allIds.push(id)));
+  await Promise.all(allIds.map(async id => {
+    photoUrls[id] = photoCache[id] || await dbGetPhoto(id);
+  }));
+
+  function renderTable(rows, columns) {
+    if (!rows.length) return '<p style="font-size:13px;color:var(--muted);">Нема прегледани точки.</p>';
+    return `<table class="findings-table">
+      <thead><tr>${columns.map(c=>`<th>${c}</th>`).join('')}<th>Наод</th><th>Забелешка</th></tr></thead>
+      <tbody>${rows.map(r => {
+        const designVal = r.def.designKey
+          ? (r.seg.design[r.def.designKey]||'—')
+          : (r.def.designKeys ? r.def.designKeys.map(k=>r.seg.design[k]||'').filter(Boolean).join('/') || '—' : '—');
+        const col1 = r.parent ? esc(r.parent.name) : esc(r.seg.short||r.seg.name||'');
+        const col2 = r.parent ? esc(r.seg.label) : (r.seg.axis||r.seg.span||'');
+        return `<tr class="${r.chk.status===2?'defect-row':''}">
+          <td class="mono">${col1}</td><td class="mono">${esc(col2)}</td>
+          <td>${esc(r.def.label)}</td><td class="mono">${esc(designVal)}</td>
+          <td><strong>${r.chk.status===2 ? 'Дефект ' + r.no
+            : r.chk.status===1 ? (r.chk.wasDefect && r.chk.fixedAt ? 'Во ред (отстранет дефект)' : 'Во ред')
+            : 'Непроверено'}</strong></td>
+          <td>${esc(r.chk.note||'')}</td></tr>`;
+      }).join('')}</tbody></table>`;
+  }
+
+  const TH = ['Елемент','Позиција','Контролна точка','Проект'];
+
+  const photoGrid = photoRows.length ? `
+    <div class="report-section-title">Фотодокументација на дефекти</div>
+    <div class="photo-grid">
+      ${photoRows.flatMap(r => r.chk.photos.filter(id=>photoUrls[id]).map(id => `
+        <figure><img src="${photoUrls[id]}" alt="" />
+          <figcaption><strong>${r.no}</strong> · ${esc(elemLabel(r))} · ${esc(r.def.label)}</figcaption>
+        </figure>`)).join('')}
+    </div>` : '';
+
+  const cmpCells = r => {
+    const c = checkComparison(r.seg, r.def, r.chk);
+    return `<td class="mono">${esc(reportDesign(r.seg, r.def)) || '-'}</td>
+        <td class="mono">${c ? esc(c.built) : '-'}</td><td class="mono">${c ? esc(c.diff) : '-'}</td>`;
+  };
+  const acceptedRows = allRows.filter(r => isAccepted(r.chk));
+  const acceptedList = acceptedRows.length ? `
+    <div class="report-section-title">Прифатени отстапувања</div>
+    <table class="findings-table">
+      <thead><tr><th>Елемент</th><th>Контролна точка</th><th>Проект</th><th>Вградено</th><th>Разлика</th><th>Забелешка</th></tr></thead>
+      <tbody>${acceptedRows.map(r => `<tr><td class="mono">${esc(elemLabel(r))}</td><td>${esc(r.def.label)}</td>${cmpCells(r)}<td>${esc(r.chk.note||'')}</td></tr>`).join('')}</tbody>
+    </table>` : '';
+
+  // Скратен приказ: еден ред по греда или плоча
+  const withStats = els => els.map(b => ({ b, st: beamStats(b) }));
+  const isDone = x => x.st.done === x.st.total;
+  const beamsS = withStats(project.beams), slabsS = withStats(project.slabs.map(quickWrap));
+  const ownRow = (r, b) => b.slab ? r.seg === b.segments[0] : r.parent === b;
+  const shortSummary = (list, many, one, dimHead, dim) => {
+    if (!list.length) return '';
+    const done = list.filter(isDone), left = list.filter(x => !isDone(x));
+    return `
+    <div class="report-section-title">Преглед на ${many}</div>
+    ${done.length ? `<table class="findings-table">
+      <thead><tr><th>${one}</th><th>${dimHead}</th><th>Наод</th></tr></thead>
+      <tbody>${done.map(({ b, st }) => {
+        const nos = defects.filter(r => ownRow(r, b)).map(r => r.no);
+        const acc = acceptedRows.filter(r => ownRow(r, b)).length;
+        return `<tr class="${st.defects ? 'defect-row' : ''}"><td class="mono">${esc(b.name)}</td><td class="mono">${dim(b)}</td>
+          <td>${nos.length ? '<strong>Дефект ' + nos.join(', ') + '</strong>' : 'Во ред'}${acc ? ', прифатени отстапувања: ' + acc : ''}</td></tr>`;
+      }).join('')}</tbody></table>` : `<p style="font-size:13px">Нема целосно прегледани ${many}.</p>`}
+    ${left.length ? `<p style="font-size:13px;margin-top:8px"><strong>Прегледот не е завршен (${many}: ${left.length}):</strong> ${left.map(x => esc(x.b.name)).join(', ')}</p>` : ''}`;
+  };
+  const beamSummary = shortSummary(beamsS, 'греди', 'Греда', 'Пресек', b => `${esc(b.b)}/${esc(b.d)} cm`);
+  const slabSummary = shortSummary(slabsS, 'плочи', 'Плоча', 'Опфат и дебелина', b => `${b.span ? esc(b.span) + ', ' : ''}d=${esc(b.d)} cm`);
+
+  const defectList = defects.length ? `
+    <div class="report-section-title">Листа на дефекти за отстранување</div>
+    <table class="findings-table">
+      <thead><tr><th>Бр.</th><th>Елемент</th><th>Контролна точка</th><th>Проект</th><th>Вградено</th><th>Разлика</th><th>Забелешка</th><th>Фото</th></tr></thead>
+      <tbody>${defects.map(r => `<tr class="defect-row">
+        <td class="mono"><strong>${r.no}</strong></td>
+        <td class="mono">${esc(elemLabel(r))}</td>
+        <td>${esc(r.def.label)}</td>
+        ${cmpCells(r)}
+        <td>${esc(r.chk.note||'')}</td>
+        <td class="mono">${r.chk.photos.length || ''}</td></tr>`).join('')}
+      </tbody>
+    </table>` : '';
+
+  const fixedList = fixedRows.length ? `
+    <div class="report-section-title">Повторен преглед — отстранети дефекти</div>
+    <table class="findings-table">
+      <thead><tr><th>Елемент</th><th>Контролна точка</th><th>Отстранет</th><th>Забелешка</th></tr></thead>
+      <tbody>${fixedRows.map(r => `<tr>
+        <td class="mono">${esc(elemLabel(r))}</td>
+        <td>${esc(r.def.label)}</td>
+        <td class="mono">${esc(r.chk.fixedAt)}</td>
+        <td>${esc([r.chk.built ? checkComparison(r.seg, r.def, r.chk).diff : '', r.chk.note || ''].filter(Boolean).join('; '))}</td></tr>`).join('')}
+      </tbody>
+    </table>` : '';
+
+  const totalDefects = defects.length;
+  // Бетонирање се дозволува САМО ако се прегледани сите контролни точки и нема дефекти.
+  const unchecked = st.total - st.done;
+  let verdict;
+  if (totalDefects > 0) {
+    verdict = `Констатирани се вкупно <strong>${totalDefects}</strong> дефекти. Бетонирањето <strong>не се дозволува</strong> до нивно отстранување и повторен преглед.`;
+  } else if (st.total === 0 || unchecked > 0) {
+    verdict = `Прегледот <strong>не е комплетен</strong> — непрегледани се <strong>${unchecked}</strong> од ${st.total} контролни точки. Бетонирањето <strong>не се дозволува</strong> до завршување на прегледот.`;
+  } else {
+    verdict = `Арматурата е изведена согласно проектната документација${acceptedRows.length ? `, со прифатени отстапувања (${acceptedRows.length}) наведени во записникот,` : ''} и <strong>се дозволува бетонирање</strong>.`;
+  }
+
+  document.getElementById('report-wrap').innerHTML = `
+  <div class="seg-control no-print" style="margin-bottom:12px">
+    <button class="${short ? 'active' : ''}" onclick="setReportShort(true)">Скратен записник</button>
+    <button class="${short ? '' : 'active'}" onclick="setReportShort(false)">Сите точки</button>
+  </div>` + reportText(`
+  <div class="report-doc">
+    <div class="report-hdr">
+      <div>
+        <h1>Записник за преглед на арматура</h1>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px;">пред бетонирање</div>
+      </div>
+      <div class="rdate">${esc(project.date||'')}</div>
+    </div>
+    <table class="report-meta-table">
+      <tr><td>Објект</td><td>${esc(project.name||'—')}</td></tr>
+      <tr><td>Позиција</td><td>${esc(project.floor||'—')}</td></tr>
+      <tr><td>Прегледани греди</td><td class="mono">${short && project.beams.length ? `${beamsS.filter(isDone).length} / ${beamsS.length}` : project.beams.map(b=>esc(b.name+' ('+b.b+'/'+b.d+')')).join(', ')||'—'}</td></tr>
+      <tr><td>Прегледани столбови</td><td class="mono">${project.columns.map(c=>esc(c.name+(c.dim?' '+c.dim+' см':''))).join(', ')||'—'}</td></tr>
+      <tr><td>Прегледани плочи</td><td class="mono">${short && project.slabs.length ? `${slabsS.filter(isDone).length} / ${slabsS.length}` : project.slabs.map(s=>esc(s.name+(s.d?' d='+s.d+' см':''))).join(', ')||'—'}</td></tr>
+      <tr><td>Вкупно прегледано</td><td>${st.done} / ${st.total} контролни точки</td></tr>
+    </table>
+
+    ${short ? beamSummary : beamRows.length > 0 ? `
+    <div class="report-section-title">🔹 Преглед на греди</div>
+    ${renderTable(beamRows, TH)}` : ''}
+
+    ${colRows.length > 0 ? `
+    <div class="report-section-title">🔸 Преглед на столбови</div>
+    ${renderTable(colRows, TH)}` : ''}
+
+    ${short ? slabSummary : slabRows.length > 0 ? `
+    <div class="report-section-title">▪ Преглед на плочи</div>
+    ${renderTable(slabRows, TH)}` : ''}
+
+    ${allRows.length === 0 ? '<p style="font-size:13px;color:var(--muted);">Сè уште нема прегледани контролни точки.</p>' : ''}
+
+    ${defectList}
+    ${acceptedList}
+    ${fixedList}
+
+    <p class="report-verdict">${verdict}</p>
+    ${photoGrid}
+
+    <div class="sign-row">
+      <div>
+        <div class="sign-line"></div>
+        <div class="sign-lbl">Надзорен инженер</div>
+        <div style="margin-top:4px;font-size:13px;">${esc(project.supervisor||'')}</div>
+      </div>
+      <div>
+        <div class="sign-line"></div>
+        <div class="sign-lbl">Изведувач</div>
+        <div style="margin-top:4px;font-size:13px;">${esc(project.contractor||'')}</div>
+      </div>
+    </div>
+  </div>`);
+}
+
+/* ────────────────────────────────────────────────────────────────
+   BOOT
+────────────────────────────────────────────────────────────────── */
+
+document.addEventListener('DOMContentLoaded', () => {
+  openPhotoDb().catch(() => toast('IndexedDB не е достапна — фотографиите нема да се чуваат'));
+  loadSaved();
+  updateHeaderPct();
+  document.getElementById('app-version').textContent = 'v' + APP_VERSION;
+  // празен записник (прво отворање) → директно во „Внес"
+  const isEmpty = !project.beams.length && !project.columns.length && !project.slabs.length;
+  if (isEmpty) setTab('setup');
+  else { renderSite(); updateStickyOffsets(); }
+  // Линк од видот index.html#vnesi=ime.json вчитува запис од папката import (само од истиот сервер)
+  const linked = (location.hash.match(/^#vnesi=([\w.-]+\.json)$/) || [])[1];
+  if (linked) {
+    history.replaceState(null, '', location.pathname + location.search);
+    fetch('import/' + linked).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(b => importBackup({ files: [b], value: '' })).then(() => setTab('site'))
+      .catch(() => toast('Записот од линкот не може да се вчита'));
+  }
+});
+
+/* Самостојна апликација: service worker за инсталација и offline работа.
+   Барање за трајно складирање — прелистувачот тогаш не ги брише
+   податоците и фотографиите кога телефонот има малку простор. */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // Ако веќе работела стара верзија и се активира нов service worker,
+  // нуди освежување — инаку корисникот не знае дека има нова верзија.
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) document.getElementById('update-bar').classList.add('show');
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW registration failed', err));
+  });
+}
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Контрола на арматура">
+  <!-- Полна позадина за maskable безбедна зона -->
+  <rect width="512" height="512" fill="#18181B"/>
+  <rect x="56" y="56" width="400" height="400" rx="88" fill="#FBBF24"/>
+  <!-- Арматурна мрежа: шипки + врски во јазлите -->
+  <g stroke="#18181B" stroke-width="22" stroke-linecap="round" fill="none">
+    <path d="M176 128v256M256 128v256M336 128v256"/>
+    <path d="M128 176h256M128 256h256M128 336h256"/>
+  </g>
+  <g fill="#18181B">
+    <circle cx="176" cy="176" r="18"/><circle cx="256" cy="176" r="18"/><circle cx="336" cy="176" r="18"/>
+    <circle cx="176" cy="256" r="18"/><circle cx="256" cy="256" r="18"/><circle cx="336" cy="256" r="18"/>
+    <circle cx="176" cy="336" r="18"/><circle cx="256" cy="336" r="18"/><circle cx="336" cy="336" r="18"/>
+  </g>
+</svg>
